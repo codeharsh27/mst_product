@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MST Products — Hero Background Variants Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      padding: 36px 28px 64px;
+    }
+    .header {
+      max-width: 1120px;
+      margin: 0 auto 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .header h1 { font-size: 24px; font-weight: 500; letter-spacing: -0.02em; }
+    .header p { font-size: 13px; color: #94a3b8; margin-top: 6px; }
+    .variants {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 42px;
+    }
+    .variant-card {
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      overflow: hidden;
+      background: #040919;
+    }
+    .variant-meta {
+      padding: 16px 24px;
+      background: #0f172a;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .variant-meta h2 { font-size: 15px; font-weight: 500; }
+    .variant-meta span { font-size: 11.5px; color: #94a3b8; }
+    .badge {
+      font-size: 10.5px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(34, 77, 255, 0.2);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #93c5fd;
+    }
+    .hero-preview {
+      position: relative;
+      height: 460px;
+      overflow: hidden;
+      padding: 36px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .hero-preview img.bg-img,
+    .hero-preview canvas.bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(3, 7, 18, 0.72) 0%, rgba(3, 7, 18, 0.35) 52%, rgba(3, 7, 18, 0.08) 100%);
+      pointer-events: none;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 560px;
+    }
+    .eyebrow {
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.72);
+      margin-bottom: 18px;
+      letter-spacing: 0.02em;
+    }
+    .hero-content h3 {
+      font-size: 40px;
+      font-weight: 400;
+      line-height: 1.09;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+    }
+    .hero-content h3 .muted { color: rgba(218, 228, 246, 0.56); }
+    .mock-search {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 460px;
+      height: 44px;
+      padding: 4px 6px 4px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+    }
+    .mock-btn {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: #224dff;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>MST Products — Hero Background Variants</h1>
+      <p>Choose your preferred AI + Blockchain background variant to apply to the main site.</p>
+    </div>
+  </div>
+
+  <div class="variants">
+    <!-- VARIANT 1: Generated AI + Blockchain Studio Render -->
+    <section class="variant-card">
+      <div class="variant-meta">
+        <div>
+          <h2>Variant 1 — Crystalline AI Node &amp; Orbital Ledger Ribbons</h2>
+          <span>Generated 3D studio render · Cobalt beam + floating curved data bars + wireframe AI core</span>
+        </div>
+        <span class="badge">AI Generated Image</span>
+      </div>
+      <div class="hero-preview">
+        <img class="bg-img" src="assets/bg_variant_1.jpg" alt="Variant 1" />
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="eyebrow">Enterprise solutions, demo-ready</div>
+          <h3><span class="muted">Enterprise solutions,</span><br />demo-ready for verified<br />identity &amp; intelligence</h3>
+          <div class="mock-search">
+            <span>Search products — DID, VC, MDVS, ProofEasy...</span>
+            <span class="mock-btn">Browse all</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VARIANT 2: Live Animated Orbital Light-Bars + Neural Threads -->
+    <section class="variant-card">
+      <div class="variant-meta">
+        <div>
+          <h2>Variant 2 — Orbital Light-Bars &amp; Neural Consensus Mesh</h2>
+          <span>Live animated Canvas · Cobalt-cyan &amp; amber floating ledger bars with subtle neural links</span>
+        </div>
+        <span class="badge">Live Animated Canvas</span>
+      </div>
+      <div class="hero-preview">
+        <canvas class="bg-canvas" id="canvasV2"></canvas>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="eyebrow">Enterprise solutions, demo-ready</div>
+          <h3><span class="muted">Enterprise solutions,</span><br />demo-ready for verified<br />identity &amp; intelligence</h3>
+          <div class="mock-search">
+            <span>Search products — DID, VC, MDVS, ProofEasy...</span>
+            <span class="mock-btn">Browse all</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VARIANT 3: Warm-Dark Atmospheric Floating Bars (Closest to Reference Mood) -->
+    <section class="variant-card">
+      <div class="variant-meta">
+        <div>
+          <h2>Variant 3 — Warm-Dark Atmospheric Sky &amp; Floating Proof Bars</h2>
+          <span>Live animated Canvas · Charcoal-navy night sky with amber, teal &amp; cream glowing bars</span>
+        </div>
+        <span class="badge">Reference Mood Match</span>
+      </div>
+      <div class="hero-preview">
+        <canvas class="bg-canvas" id="canvasV3"></canvas>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <div class="eyebrow">Enterprise solutions, demo-ready</div>
+          <h3><span class="muted">Enterprise solutions,</span><br />demo-ready for verified<br />identity &amp; intelligence</h3>
+          <div class="mock-search">
+            <span>Search products — DID, VC, MDVS, ProofEasy...</span>
+            <span class="mock-btn">Browse all</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    function setupHiDPI(canvas) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    // Variant 2: Cobalt & Cyan Orbital Bars + Neural Links
+    function initV2() {
+      const canvas = document.getElementById('canvasV2');
+      let t = 0;
+      const bars = [
+        { x: 0.62, y: 0.22, w: 120, h: 16, rot: -0.22, c: '#60a5fa', speed: 0.7 },
+        { x: 0.78, y: 0.18, w: 145, h: 18, rot: 0.18, c: '#38bdf8', speed: 0.9 },
+        { x: 0.56, y: 0.44, w: 95, h: 13, rot: -0.1, c: '#fbbf24', speed: 0.6 },
+        { x: 0.74, y: 0.48, w: 160, h: 20, rot: -0.16, c: '#3b82f6', speed: 0.8 },
+        { x: 0.86, y: 0.36, w: 110, h: 14, rot: 0.24, c: '#2dd4bf', speed: 1.0 },
+        { x: 0.66, y: 0.72, w: 150, h: 18, rot: 0.14, c: '#93c5fd', speed: 0.65 },
+        { x: 0.84, y: 0.68, w: 105, h: 14, rot: -0.2, c: '#f59e0b', speed: 0.85 },
+      ];
+
+      function frame() {
+        const { ctx, w, h } = setupHiDPI(canvas);
+        const bg = ctx.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, '#071538');
+        bg.addColorStop(0.55, '#040a1c');
+        bg.addColorStop(1, '#02040c');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Diagonal beam
+        const beam = ctx.createRadialGradient(w * 0.2, h * 0.1, 10, w * 0.35, h * 0.3, w * 0.75);
+        beam.addColorStop(0, 'rgba(96, 165, 250, 0.28)');
+        beam.addColorStop(0.5, 'rgba(34, 77, 255, 0.12)');
+        beam.addColorStop(1, 'transparent');
+        ctx.fillStyle = beam;
+        ctx.fillRect(0, 0, w, h);
+
+        // Neural threads connecting bars
+        ctx.strokeStyle = 'rgba(147, 197, 253, 0.18)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < bars.length - 1; i++) {
+          const a = bars[i], b = bars[i + 1];
+          const ay = a.y * h + Math.sin(t * a.speed + i) * 6;
+          const by = b.y * h + Math.sin(t * b.speed + i + 1) * 6;
+          ctx.beginPath();
+          ctx.moveTo(a.x * w, ay);
+          ctx.lineTo(b.x * w, by);
+          ctx.stroke();
+        }
+
+        // Glowing floating bars
+        bars.forEach((b, i) => {
+          const bx = b.x * w;
+          const by = b.y * h + Math.sin(t * b.speed + i) * 6;
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(b.rot);
+          ctx.shadowColor = b.c;
+          ctx.shadowBlur = 22;
+          const g = ctx.createLinearGradient(-b.w / 2, 0, b.w / 2, 0);
+          g.addColorStop(0, b.c + '33');
+          g.addColorStop(0.5, b.c + 'dd');
+          g.addColorStop(1, b.c + '44');
+          ctx.fillStyle = g;
+          ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+          ctx.lineWidth = 0.8;
+          ctx.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h);
+          ctx.restore();
+        });
+
+        t += 0.018;
+        requestAnimationFrame(frame);
+      }
+      frame();
+    }
+
+    // Variant 3: Warm-Dark Atmospheric Sky + Amber/Teal/Cream Bars (Reference Mood)
+    function initV3() {
+      const canvas = document.getElementById('canvasV3');
+      let t = 0;
+      const bars = [
+        { x: 0.42, y: 0.18, w: 140, h: 20, rot: 0.16, c: '#fcd34d', speed: 0.5 },
+        { x: 0.72, y: 0.16, w: 155, h: 19, rot: -0.18, c: '#fb923c', speed: 0.6 },
+        { x: 0.88, y: 0.24, w: 120, h: 15, rot: -0.14, c: '#5eead4', speed: 0.7 },
+        { x: 0.56, y: 0.36, w: 115, h: 15, rot: -0.16, c: '#fef3c7', speed: 0.55 },
+        { x: 0.36, y: 0.54, w: 150, h: 17, rot: 0.12, c: '#f59e0b', speed: 0.65 },
+        { x: 0.79, y: 0.56, w: 140, h: 22, rot: -0.12, c: '#fef9c3', speed: 0.5 },
+        { x: 0.58, y: 0.62, w: 85, h: 14, rot: 0.0, c: '#6ee7b7', speed: 0.75 },
+        { x: 0.46, y: 0.76, w: 125, h: 13, rot: 0.04, c: '#38bdf8', speed: 0.6 },
+      ];
+
+      function frame() {
+        const { ctx, w, h } = setupHiDPI(canvas);
+        const bg = ctx.createRadialGradient(w * 0.55, h * 0.4, 20, w * 0.55, h * 0.5, w * 0.85);
+        bg.addColorStop(0, '#181e1a');
+        bg.addColorStop(0.55, '#111513');
+        bg.addColorStop(1, '#090b0a');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle warm atmospheric haze
+        const haze = ctx.createRadialGradient(w * 0.62, h * 0.5, 10, w * 0.62, h * 0.5, w * 0.5);
+        haze.addColorStop(0, 'rgba(251, 191, 36, 0.08)');
+        haze.addColorStop(0.6, 'rgba(94, 234, 212, 0.05)');
+        haze.addColorStop(1, 'transparent');
+        ctx.fillStyle = haze;
+        ctx.fillRect(0, 0, w, h);
+
+        bars.forEach((b, i) => {
+          const bx = b.x * w;
+          const by = b.y * h + Math.sin(t * b.speed + i) * 5;
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(b.rot);
+          ctx.shadowColor = b.c;
+          ctx.shadowBlur = 26;
+          const g = ctx.createLinearGradient(-b.w / 2, 0, b.w / 2, 0);
+          g.addColorStop(0, b.c + 'cc');
+          g.addColorStop(0.5, b.c);
+          g.addColorStop(1, b.c + 'aa');
+          ctx.fillStyle = g;
+          ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+          ctx.restore();
+        });
+
+        t += 0.015;
+        requestAnimationFrame(frame);
+      }
+      frame();
+    }
+
+    window.addEventListener('load', () => {
+      initV2();
+      initV3();
+    });
+  </script>
+</body>
+</html>

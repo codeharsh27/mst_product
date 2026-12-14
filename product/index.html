@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MST ProofLens — AI Image &amp; Document Verification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-dark: #080201;
+    --bg-white: #ffffff;
+    --bg-blush: #faf4f1;
+    --crimson: #c22e18;
+    --crimson-deep: #8b1b0e;
+    --orange: #ff5a14;
+    --green: #22c55e;
+    --ink: #0f0a09;
+    --ink-muted: #5c4f4c;
+    --border-warm: rgba(140, 22, 14, 0.14);
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; background: var(--bg-dark); }
+  body {
+    font-family: var(--sans);
+    background: var(--bg-white);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--orange); color: #ffffff; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+  /* ================= FLOATING SPLIT NAVBAR ================= */
+  .navbar_component {
+    position: fixed;
+    top: 20px;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    padding: 0 28px;
+    pointer-events: none;
+  }
+  .navbar_container {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .navbar_logo-pill,
+  .navbar_menu-pill {
+    pointer-events: auto;
+    background: rgba(5, 5, 5, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 6px;
+    color: #ffffff;
+  }
+  .navbar_logo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 22px;
+    font-weight: 500;
+    font-size: 0.9375rem;
+    letter-spacing: -0.01em;
+    flex-shrink: 0;
+  }
+  .navbar_menu-pill {
+    flex: 0 1 65%;
+    min-width: max-content;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 6px 5px 18px;
+    gap: 16px;
+  }
+  .navbar_links { display: flex; align-items: center; gap: 10px; }
+  .nav_link {
+    padding: 9px 10px;
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.88);
+    border-radius: 4px;
+    transition: color 0.2s ease, background 0.2s ease;
+    white-space: nowrap;
+  }
+  .nav_link:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+  .navbar_actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .btn-white-pill {
+    background: #ffffff;
+    color: #0a0a0a;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 12px 20px;
+    border-radius: 5px;
+    white-space: nowrap;
+    transition: background 0.2s ease, transform 0.2s var(--ease);
+  }
+  .btn-white-pill:hover { background: #ececec; transform: translateY(-1px); }
+  .btn-dark-outline {
+    background: #1b1b1b;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 0.875rem;
+    padding: 12px 20px;
+    border-radius: 5px;
+    white-space: nowrap;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .btn-dark-outline:hover { background: #282828; border-color: rgba(255, 255, 255, 0.28); }
+  @media (max-width: 1024px) {
+    .navbar_menu-pill { min-width: 0; flex: 0 0 auto; padding: 5px 8px; }
+    .navbar_links { display: none; }
+  }
+  @media (max-width: 600px) {
+    .navbar_component { top: 12px; padding: 0 12px; }
+    .navbar_logo-pill { padding: 9px 14px; font-size: 0.8125rem; }
+    .navbar_component .btn-dark-outline { display: none; }
+    .btn-white-pill { padding: 8px 14px; font-size: 0.75rem; }
+    .console_dots { display: none; }
+  }
+
+  /* ================= SHARED FLUTED VIDEO BACKDROP ================= */
+  .prod_dark-shell {
+    position: relative;
+    background: #080201;
+    color: #ffffff;
+  }
+  .prod_backdrop-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 100%;
+    margin-bottom: -100vh;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+    background: #080201 url('../assets/hero_bg_th.jpg') center center / cover no-repeat;
+  }
+  .prod_hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .prod_hero-ribs {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image: linear-gradient(90deg, rgba(255,240,225,0.05) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.12) 96%, rgba(255,235,215,0.03) 100%);
+    background-size: clamp(26px, 2.35vw, 38px) 100%;
+  }
+  .prod_hero-fade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background:
+      radial-gradient(ellipse 85% 82% at 54% 50%, transparent 48%, rgba(0, 0, 0, 0.38) 86%, rgba(0, 0, 0, 0.66) 100%),
+      radial-gradient(ellipse 46% 50% at 0% 0%, rgba(0, 0, 0, 0.50) 0%, transparent 72%);
+  }
+
+  /* ================= HERO + APPROVER QUEUE CONSOLE ================= */
+  .prod_hero {
+    position: relative;
+    z-index: 2;
+    padding-top: 200px;
+    padding-bottom: 64px;
+    overflow: hidden;
+  }
+  .prod_hero-wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+  .prod_hero-header {
+    text-align: center;
+    max-width: 780px;
+    margin: 0 auto 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .prod_eyebrow {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+    margin-bottom: 12px;
+  }
+  .prod_h1 {
+    font-weight: 400;
+    font-size: clamp(2.35rem, 4.4vw, 3.85rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+    margin-bottom: 14px;
+  }
+  .prod_sub {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.84);
+    max-width: 54ch;
+    margin: 0 auto 24px;
+  }
+  .prod_cta-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .hero_badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 18px;
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .hero_badges span {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  /* Console */
+  .console_stage { position: relative; margin: 36px auto 0; max-width: 1080px; }
+  .console_glass-frame {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(140, 22, 14, 0.14);
+    border-radius: 16px;
+    box-shadow: 0 36px 90px rgba(28, 6, 4, 0.24), 0 4px 16px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    color: var(--ink);
+  }
+  .console_topbar {
+    height: 44px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border-warm);
+    background: #fcf9f8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+  .console_dots { display: inline-flex; gap: 6px; }
+  .console_dots span { width: 9px; height: 9px; border-radius: 50%; background: rgba(140, 22, 14, 0.22); }
+  .console_body { display: grid; grid-template-columns: 245px 1fr 225px; min-height: 410px; }
+  .console_col-left { border-right: 1px solid var(--border-warm); padding: 12px; background: #fdfbfa; display: flex; flex-direction: column; gap: 6px; }
+  .queue_item { display: flex; align-items: center; gap: 10px; padding: 9px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; transition: background 0.15s ease; }
+  .queue_item:hover, .queue_item.is-active { background: #f6ebe7; }
+  .q_avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--crimson); color: #ffffff; font-size: 0.65rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .q_avatar.is-dark { background: #26120f; }
+  .q_avatar.is-amber { background: #d97706; }
+  .q_meta strong { display: block; font-size: 0.75rem; font-weight: 600; color: var(--ink); }
+  .q_meta span { font-size: 0.6875rem; color: var(--ink-muted); }
+
+  .console_col-mid { padding: 16px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; background: #ffffff; }
+  .thread_head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border-warm); }
+  .thread_msg { padding: 12px 14px; border-radius: 10px; background: #faf5f3; border: 1px solid var(--border-warm); font-size: 0.75rem; line-height: 1.5; }
+  .thread_msg.is-edited { background: #fff4f2; border-color: rgba(194, 46, 24, 0.34); }
+  .meta_pill { padding: 3px 8px; border-radius: 4px; background: rgba(194, 46, 24, 0.12); color: var(--crimson); font-weight: 600; font-size: 0.6875rem; }
+  .meta_pill.is-green { background: rgba(34, 197, 94, 0.14); color: #15803d; }
+  .action_row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .act_btn { padding: 7px 12px; border-radius: 6px; font-size: 0.72rem; font-weight: 500; border: 1px solid var(--border-warm); background: #fdfbfa; }
+  .act_btn.is-primary { background: var(--crimson); color: #ffffff; border-color: var(--crimson); }
+
+  .console_col-right { border-left: 1px solid var(--border-warm); padding: 14px; background: #fdfbfa; font-size: 0.75rem; }
+  .meta_group { margin-bottom: 16px; }
+  .meta_label { font-family: var(--mono); font-size: 0.625rem; letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 8px; }
+  .meta_row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 0.72rem; }
+
+  .float_toast {
+    position: absolute;
+    left: -18px;
+    bottom: -22px;
+    z-index: 4;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(140, 22, 14, 0.16);
+    box-shadow: 0 14px 34px rgba(24, 6, 4, 0.14);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.75rem;
+  }
+  .float_kpi {
+    position: absolute;
+    right: 24px;
+    top: -52px;
+    z-index: 4;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.97);
+    border: 1px solid rgba(140, 22, 14, 0.16);
+    box-shadow: 0 18px 40px rgba(24, 6, 4, 0.15);
+    color: var(--ink);
+  }
+  .float_kpi span { display: block; font-size: 0.6875rem; color: var(--ink-muted); }
+  .float_kpi strong { font-size: 1.35rem; font-weight: 600; letter-spacing: -0.02em; }
+  @media (max-width: 960px) {
+    .prod_hero { padding-top: 156px; }
+    .console_body { grid-template-columns: 1fr; }
+    .console_col-left, .console_col-right { display: none; }
+    .float_toast, .float_kpi, .console_dots { display: none; }
+  }
+
+  /* ================= DARK FROSTED-GLASS SECTIONS ================= */
+  .sec_glass { position: relative; z-index: 2; padding: 72px 28px; color: #ffffff; }
+  .wrap_std { max-width: 1160px; margin: 0 auto; position: relative; z-index: 2; }
+  .sec_head { text-align: center; max-width: 720px; margin: 0 auto 44px; }
+  .eyebrow_mono { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange); margin-bottom: 10px; }
+  .sec_glass .sec_h2 { font-weight: 400; font-size: clamp(1.9rem, 3.4vw, 2.85rem); line-height: 1.08; letter-spacing: -0.025em; color: #ffffff; margin-bottom: 12px; }
+  .sec_glass .sec_sub { font-size: 0.9375rem; line-height: 1.55; color: rgba(255, 255, 255, 0.78); }
+  .sec_h2 { font-weight: 500; font-size: clamp(1.85rem, 3.2vw, 2.55rem); line-height: 1.12; letter-spacing: -0.03em; color: var(--ink); margin-bottom: 12px; }
+  .accent-red { background: linear-gradient(135deg, #ff7a45 0%, #ff4d24 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sec_sub { font-size: 0.9375rem; line-height: 1.55; color: var(--ink-muted); }
+
+  .grid_2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .grid_3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .grid_4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  .sec_glass .glass_card {
+    background: rgba(18, 5, 3, 0.44);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 22px;
+    color: #ffffff;
+    transition: transform 0.3s var(--ease), border-color 0.3s ease, background 0.3s ease;
+  }
+  .sec_glass .glass_card:hover {
+    background: rgba(23, 17, 15, 0.86);
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.32);
+  }
+  .sec_glass .glass_card h3 { font-size: 1.05rem; font-weight: 500; margin-bottom: 8px; }
+  .sec_glass .glass_card p { font-size: 0.84rem; line-height: 1.5; color: rgba(255, 255, 255, 0.78); }
+  .icon_badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 7px;
+    background: rgba(255, 90, 20, 0.18);
+    color: #ff7a45;
+    border: 1px solid rgba(255, 90, 20, 0.28);
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+
+  /* Dark-Red Frosted-Glass Bento Analytics & Tamper Dashboard */
+  .bento_card {
+    background: rgba(18, 5, 3, 0.56);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 24px 26px;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.34);
+    transition: border-color 0.3s ease, background 0.3s ease;
+  }
+  .bento_card:hover {
+    background: rgba(22, 7, 5, 0.68);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+  .bento_head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .bento_title { font-size: 1.15rem; font-weight: 500; letter-spacing: -0.02em; color: #ffffff; }
+  .bento_legend { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; font-size: 0.72rem; color: rgba(255, 255, 255, 0.70); }
+  .bento_legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .bento_dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .bento_tools { display: inline-flex; gap: 6px; }
+  .bento_icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.78);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+  }
+  .bento_ruler-wrap { position: relative; padding-top: 8px; }
+  .bento_ruler-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 8px;
+  }
+  .bento_metric-pill {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background: rgba(10, 2, 1, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .bento_metric-pill strong { font-size: 1.85rem; font-weight: 600; letter-spacing: -0.03em; color: #ffffff; }
+  .bento_metric-pill span { font-size: 0.78rem; color: rgba(255, 255, 255, 0.76); line-height: 1.45; }
+  .bento_ticks {
+    height: 22px;
+    margin-top: 4px;
+    background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.24) 0 1px, transparent 1px 10px);
+    mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.20) 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,0.20) 100%);
+  }
+  .bento_scale {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: rgba(255, 255, 255, 0.56);
+    margin-top: 6px;
+  }
+
+  .tamper_unified {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 28px;
+    align-items: stretch;
+  }
+  .tamper_divider {
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    padding-left: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .hash_pair {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+  .hash_row {
+    padding: 11px 14px;
+    border-radius: 9px;
+    background: rgba(10, 2, 1, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .hash_row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.66);
+  }
+  .hash_val {
+    font-family: var(--mono);
+    font-size: 0.71rem;
+    color: rgba(255, 255, 255, 0.92);
+    word-break: break-all;
+    line-height: 1.45;
+  }
+
+  /* Features 3-Card Editorial Showcase (matching reference layout in dark-red glass) */
+  .feat_card {
+    background: rgba(18, 5, 3, 0.56);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 32px 24px 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    justify-content: space-between;
+    min-height: 330px;
+    transition: transform 0.3s var(--ease), border-color 0.3s ease, background 0.3s ease;
+  }
+  .feat_card:hover {
+    transform: translateY(-4px);
+    background: rgba(23, 8, 5, 0.72);
+    border-color: rgba(255, 255, 255, 0.30);
+  }
+  .feat_num {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--orange);
+    margin-bottom: 10px;
+    letter-spacing: 0.08em;
+  }
+  .feat_title { font-size: 1.3rem; font-weight: 500; letter-spacing: -0.02em; color: #ffffff; margin-bottom: 6px; }
+  .feat_sub { font-size: 0.82rem; color: rgba(255, 255, 255, 0.70); line-height: 1.45; margin-bottom: 24px; }
+  .feat_visual {
+    width: 100%;
+    margin-top: auto;
+    border-radius: 10px;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #100402;
+  }
+  .feat_visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s var(--ease);
+  }
+  .feat_card:hover .feat_visual img { transform: scale(1.04); }
+  .feat_tiles {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .feat_tile {
+    padding: 12px 4px;
+    border-radius: 8px;
+    background: rgba(10, 2, 1, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    color: rgba(255, 255, 255, 0.72);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    align-items: center;
+  }
+  .feat_tile strong { font-size: 0.82rem; color: #ffffff; font-family: var(--sans); }
+  .feat_tile.is-active {
+    background: linear-gradient(160deg, rgba(255, 90, 20, 0.88), rgba(194, 46, 24, 0.92));
+    border-color: rgba(255, 140, 80, 0.65);
+    color: #ffffff;
+  }
+  .feat_stack { display: flex; flex-direction: column; gap: 8px; text-align: left; }
+  .feat_row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: rgba(10, 2, 1, 0.48);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .feat_row-ico {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: rgba(255, 90, 20, 0.18);
+    border: 1px solid rgba(255, 90, 20, 0.34);
+    color: var(--orange);
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .feat_row strong { display: block; font-size: 0.78rem; font-weight: 500; color: #ffffff; }
+  .feat_row span { display: block; font-size: 0.69rem; color: rgba(255, 255, 255, 0.66); }
+  @media (max-width: 960px) {
+    .tamper_unified { grid-template-columns: 1fr; }
+    .tamper_divider { border-left: none; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-left: 0; padding-top: 22px; }
+  }
+  .receipt_split {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+  .upload_preview {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    min-height: 205px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #100402;
+  }
+  .upload_preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.35s ease;
+  }
+  .scan_beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #ff5a14, #ffffff, #ff5a14, transparent);
+    box-shadow: 0 0 14px 3px rgba(255, 90, 20, 0.72);
+    animation: scanSweep 2.6s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes scanSweep {
+    0% { top: 6%; opacity: 0.2; }
+    50% { top: 92%; opacity: 1; }
+    100% { top: 6%; opacity: 0.2; }
+  }
+  .upload_chip {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: rgba(12, 3, 2, 0.84);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: #ffffff;
+  }
+  .receipt_card {
+    background: rgba(10, 2, 1, 0.48);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+  }
+  .receipt_row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.10); }
+  .receipt_row span { color: rgba(255, 255, 255, 0.72); }
+  .receipt_summary { display: flex; flex-direction: column; gap: 10px; }
+  .sum_kpi-label { font-size: 0.72rem; color: rgba(255, 255, 255, 0.68); }
+  .sum_kpi-val { font-size: 1.65rem; font-weight: 600; letter-spacing: -0.025em; color: #ffffff; line-height: 1.1; }
+  .sum_pill {
+    padding: 8px 11px;
+    border-radius: 8px;
+    background: rgba(10, 2, 1, 0.44);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.78);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .hash_line {
+    font-family: var(--mono);
+    font-size: 0.70rem;
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: rgba(10, 2, 1, 0.52);
+    color: rgba(255, 255, 255, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    word-break: break-all;
+    margin-bottom: 10px;
+  }
+  .status_banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    margin-bottom: 14px;
+    background: rgba(34, 197, 94, 0.16);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.34);
+  }
+  .status_banner.is-broken {
+    background: rgba(239, 68, 68, 0.18);
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.38);
+  }
+  @media (max-width: 960px) {
+    .bento_ruler-metrics, .receipt_split { grid-template-columns: 1fr; }
+  }
+
+  /* Scroll-Driven Full-Screen How It Works Showcase */
+  .hiw_scroll-track { position: relative; min-height: 2200px; width: 100%; }
+  .hiw_sticky-stage {
+    position: sticky;
+    top: 0;
+    min-height: 100vh;
+    width: 100%;
+    padding: 96px 28px 56px;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Architecture Asymmetric Dark Bento Mosaic */
+  .arch_mosaic {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr) 1.15fr;
+    grid-template-rows: 220px 220px;
+    gap: 10px;
+  }
+  .arch_tile {
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px;
+    padding: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #090302;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .arch_tile-wide { grid-column: 2 / 4; }
+  .arch_tile-tall { grid-column: 4; grid-row: 1 / 3; padding: 0; }
+  .arch_tile-tall img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: contrast(1.06) brightness(0.92);
+  }
+  .arch_grad-glow {
+    background:
+      radial-gradient(circle at 82% 85%, rgba(255, 90, 20, 0.58) 0%, rgba(194, 46, 24, 0.34) 42%, rgba(10, 3, 2, 0.96) 82%);
+  }
+  .arch_grad-soft {
+    background:
+      radial-gradient(circle at 38% 65%, rgba(255, 110, 56, 0.72) 0%, rgba(178, 38, 18, 0.65) 48%, rgba(20, 5, 3, 0.96) 92%);
+  }
+  .arch_lightbar {
+    position: relative;
+    background: radial-gradient(ellipse 80% 50% at 50% 42%, rgba(255, 90, 20, 0.34) 0%, rgba(12, 3, 2, 0.96) 65%);
+  }
+  .arch_lightbar-beam {
+    position: absolute;
+    left: 18%;
+    right: 18%;
+    top: 48%;
+    height: 4px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 0 28px 8px rgba(255, 110, 48, 0.68), 0 -18px 40px 10px rgba(255, 90, 20, 0.25);
+  }
+  @media (max-width: 960px) {
+    .arch_mosaic {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto;
+    }
+    .arch_tile, .arch_tile-wide, .arch_tile-tall {
+      grid-column: auto;
+      grid-row: auto;
+      min-height: 200px;
+    }
+    .arch_tile-tall { min-height: 280px; }
+  }
+  .hiw_inner-grid {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 110px 1.05fr;
+    gap: 20px;
+    align-items: center;
+  }
+  .hiw_detail-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 420px;
+    transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
+  }
+  .hiw_detail-col.is-switching {
+    opacity: 0.35;
+    transform: translateY(6px);
+  }
+  .hiw_steps-col { display: flex; flex-direction: column; gap: 16px; }
+  .hiw_step-btn {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+    text-align: right;
+    opacity: 0.34;
+    transition: opacity 0.25s ease, transform 0.25s var(--ease);
+  }
+  .hiw_step-btn:hover { opacity: 0.72; }
+  .hiw_step-btn.is-active { opacity: 1; }
+  .hiw_step-label { font-size: 0.78rem; font-weight: 500; color: rgba(255, 255, 255, 0.78); transition: font-size 0.25s ease, color 0.25s ease; }
+  .hiw_step-btn.is-active .hiw_step-label { font-size: 0.94rem; font-weight: 600; color: #ffffff; }
+  .hiw_step-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: width 0.25s var(--ease), height 0.25s var(--ease), background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .hiw_step-btn.is-active .hiw_step-circle {
+    width: 64px;
+    height: 64px;
+    background: rgba(255, 255, 255, 0.24);
+    border-color: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08);
+  }
+  .hiw_spine-col { position: relative; height: 390px; display: flex; align-items: center; justify-content: center; }
+  .hiw_spine-label {
+    position: absolute;
+    left: 62px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.94);
+    white-space: nowrap;
+    transform: translateY(-50%);
+    transition: top 0.18s linear;
+  }
+  .hiw_detail-card {
+    background: rgba(52, 24, 18, 0.54);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 14px;
+    padding: 22px 24px;
+    box-shadow: 0 24px 52px rgba(0, 0, 0, 0.34);
+  }
+  .hiw_detail-card h3 { font-size: 1.02rem; font-weight: 500; color: #ffffff; margin-bottom: 14px; }
+  .hiw_checklist { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+  .hiw_checklist li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.76rem;
+    color: rgba(255, 255, 255, 0.90);
+  }
+  .hiw_chk {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #6ea8ff;
+    color: #16181d;
+    font-size: 0.58rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .hiw_action-title { font-size: 1.48rem; font-weight: 500; letter-spacing: -0.02em; color: #ffffff; }
+  .hiw_action-desc { font-size: 0.84rem; line-height: 1.5; color: rgba(255, 255, 255, 0.76); }
+  .hiw_bottom-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.94);
+  }
+  @media (max-width: 960px) {
+    .hiw_scroll-track { min-height: auto; }
+    .hiw_sticky-stage { position: static; min-height: auto; padding: 44px 16px; }
+    .hiw_inner-grid { grid-template-columns: 1fr; gap: 22px; }
+    .hiw_spine-col { display: none; }
+    .hiw_step-btn { justify-content: flex-start; flex-direction: row-reverse; text-align: left; }
+    .hiw_step-btn.is-active { transform: none; }
+  }
+
+  /* Problem Showcase (Split Header + 3 Visual Cards) */
+  .prob_split-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+  .prob_split-left { max-width: 560px; }
+  .prob_split-left .eyebrow_mono { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+  .prob_split-left .sec_h2 { margin-bottom: 0; text-align: left; }
+  .prob_actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .prob_grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-bottom: 24px; }
+  .solution_card {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 1 / 1.05;
+    min-height: 360px;
+    padding: 26px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: #2b0c08;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.3s var(--ease), border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .solution_card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 18px 40px rgba(30, 8, 4, 0.32);
+  }
+  .solution_card img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    filter: contrast(1.04) saturate(1.08);
+    transition: transform 0.65s var(--ease);
+  }
+  .solution_card:hover img { transform: scale(1.04); }
+  .solution_card-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(12, 3, 2, 0.56) 0%, rgba(12, 3, 2, 0.02) 34%, rgba(12, 3, 2, 0.06) 62%, rgba(12, 3, 2, 0.78) 100%);
+    pointer-events: none;
+  }
+  .solution_card-title {
+    position: relative;
+    z-index: 2;
+    font-weight: 500;
+    font-size: 1.55rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+    max-width: 88%;
+  }
+  .solution_card-footer {
+    position: relative;
+    z-index: 2;
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 92%;
+  }
+  .solution_card-desc {
+    font-size: 0.88rem;
+    line-height: 1.48;
+    color: rgba(255, 255, 255, 0.94);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+  }
+  @media (max-width: 960px) {
+    .prob_grid3 { grid-template-columns: 1fr; }
+    .solution_card-footer { max-width: 72%; }
+  }
+
+  /* ================= FADE TO WHITE LOWER SECTIONS ================= */
+  .sec_fade-white {
+    position: relative;
+    z-index: 3;
+    padding: 180px 28px 80px;
+    background: linear-gradient(
+      180deg,
+      rgba(140, 34, 16, 0.00) 0%,
+      rgba(176, 62, 36, 0.58) 8%,
+      #e8b3a2 16%,
+      #f9ece7 22%,
+      #ffffff 28%,
+      #ffffff 100%
+    );
+    color: var(--ink);
+  }
+  .sec_white { position: relative; z-index: 3; background: var(--bg-white); padding: 64px 28px; color: var(--ink); }
+  .sec_blush { background: var(--bg-blush); padding: 72px 28px; border-top: 1px solid var(--border-warm); border-bottom: 1px solid var(--border-warm); color: var(--ink); }
+  .light_card {
+    background: rgba(250, 244, 241, 0.90);
+    border: 1px solid var(--border-warm);
+    border-radius: 10px;
+    padding: 22px;
+    transition: transform 0.3s var(--ease), border-color 0.3s ease;
+  }
+  .light_card:hover { transform: translateY(-3px); border-color: rgba(194, 46, 24, 0.32); }
+  .light_card h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 8px; }
+  .light_card p { font-size: 0.84rem; line-height: 1.5; color: var(--ink-muted); }
+
+  /* Architectural Use-Cases Grid (Dark Frosted Glass + Crimson Halftone Dot-Matrix) */
+  .uc_arch-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(14, 4, 2, 0.44);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .uc_cell {
+    padding: 36px 28px 32px;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: background 0.25s ease;
+  }
+  .uc_cell:hover { background: rgba(255, 90, 20, 0.08); }
+  .uc_dot-art {
+    height: 124px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 22px;
+    background: #faf5f3;
+    border-radius: 2px;
+    padding: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+  .uc_cell-body {
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding-top: 20px;
+  }
+  .uc_cell-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .uc_cell-head h3 { font-size: 1.28rem; font-weight: 500; letter-spacing: -0.02em; color: #ffffff; line-height: 1.2; }
+  .uc_arrow { color: var(--orange); font-family: var(--mono); font-size: 1rem; font-weight: 600; flex-shrink: 0; }
+  .uc_cell-body p { font-size: 0.85rem; line-height: 1.52; color: rgba(255, 255, 255, 0.74); }
+  @media (max-width: 960px) {
+    .uc_arch-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Dark Obsidian Aura Pricing Section (on Fluted Video Backdrop) */
+  .sec_pricing-dark {
+    position: relative;
+    z-index: 3;
+    background: #080201 url('../assets/hero_bg_th.jpg') center center / cover no-repeat;
+    color: #ffffff;
+    padding: 88px 28px;
+    overflow: hidden;
+  }
+  .sec_pricing-dark::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(8, 2, 1, 0.72) 0%,
+      rgba(12, 3, 2, 0.38) 28%,
+      rgba(12, 3, 2, 0.42) 76%,
+      rgba(8, 2, 1, 0.88) 100%
+    );
+  }
+  .price_head { max-width: 560px; margin-bottom: 44px; position: relative; z-index: 2; }
+  .price_head h2 { font-weight: 500; font-size: clamp(2rem, 3.6vw, 2.75rem); line-height: 1.08; letter-spacing: -0.025em; color: #ffffff; margin-bottom: 12px; }
+  .price_head p { font-size: 0.9rem; color: rgba(255, 255, 255, 0.78); line-height: 1.5; }
+  .price_grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; position: relative; z-index: 2; }
+  .price_card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    background: rgba(14, 5, 3, 0.72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 32px 26px 26px;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s var(--ease), border-color 0.3s ease;
+  }
+  .price_card:hover { transform: translateY(-4px); border-color: rgba(255, 255, 255, 0.32); }
+  .price_aura {
+    position: absolute;
+    top: -42px;
+    left: -10%;
+    right: -10%;
+    height: 170px;
+    pointer-events: none;
+    background: radial-gradient(ellipse 65% 75% at 50% 25%, rgba(255, 236, 224, 0.65) 0%, rgba(255, 90, 20, 0.56) 36%, rgba(140, 24, 12, 0.18) 66%, transparent 100%);
+    filter: blur(18px);
+    opacity: 0.72;
+  }
+  .price_card.is-featured { border-color: rgba(255, 255, 255, 0.24); background: #120705; }
+  .price_card.is-featured .price_aura {
+    height: 195px;
+    opacity: 0.96;
+    background: radial-gradient(ellipse 80% 80% at 45% 20%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 108, 44, 0.68) 42%, rgba(140, 24, 12, 0.22) 72%, transparent 100%);
+  }
+  .price_body { position: relative; z-index: 2; display: flex; flex-direction: column; height: 100%; }
+  .price_name { font-size: 0.88rem; font-weight: 500; color: rgba(255, 255, 255, 0.88); margin-bottom: 10px; }
+  .price_val { display: flex; align-items: baseline; gap: 6px; margin-bottom: 24px; }
+  .price_val strong { font-size: 2.35rem; font-weight: 500; letter-spacing: -0.03em; color: #ffffff; line-height: 1; }
+  .price_val span { font-size: 0.82rem; color: rgba(255, 255, 255, 0.64); }
+  .price_divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.74rem;
+    color: rgba(255, 255, 255, 0.62);
+    margin-bottom: 20px;
+  }
+  .price_divider::before, .price_divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .price_list { list-style: none; display: flex; flex-direction: column; gap: 11px; margin-bottom: 28px; }
+  .price_list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.82);
+  }
+  .price_chk {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.58rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .price_btn {
+    margin-top: auto;
+    width: 100%;
+    padding: 12px 18px;
+    border-radius: 999px;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+  .price_btn:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.34); }
+  .price_card.is-featured .price_btn {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.32);
+  }
+  .price_card.is-featured .price_btn:hover { background: #ffffff; color: #0a0a0a; }
+  @media (max-width: 960px) {
+    .price_grid { grid-template-columns: 1fr; }
+    .sec_pricing-dark { padding: 64px 16px; }
+  }
+
+  /* Dark-Red Video FAQ Section (Seamless Flow Between Pricing & Footer) */
+  .sec_faq-dark {
+    position: relative;
+    z-index: 3;
+    background: #080201 url('../assets/hero_bg_th.jpg') center center / cover no-repeat;
+    color: #ffffff;
+    padding: 88px 28px;
+    overflow: hidden;
+  }
+  .sec_faq-dark::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(8, 2, 1, 0.88) 0%, rgba(14, 4, 2, 0.36) 25%, rgba(14, 4, 2, 0.36) 75%, rgba(8, 2, 1, 0.96) 100%);
+  }
+  .faq_split {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 56px;
+    align-items: start;
+  }
+  .faq_left h2 { font-weight: 500; font-size: clamp(1.9rem, 3.2vw, 2.55rem); line-height: 1.12; letter-spacing: -0.03em; color: #ffffff; margin-bottom: 12px; }
+  .faq_left p { font-size: 0.92rem; line-height: 1.55; color: rgba(255, 255, 255, 0.76); margin-bottom: 24px; }
+  .faq_docs { font-family: var(--mono); font-size: 0.72rem; color: rgba(255, 255, 255, 0.64); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .faq_docs a { color: var(--orange); text-decoration: underline; }
+  .faq_list { border-top: 1px solid rgba(255, 255, 255, 0.14); display: flex; flex-direction: column; }
+  .faq_item { border-bottom: 1px solid rgba(255, 255, 255, 0.14); background: transparent; transition: background 0.25s ease; }
+  .faq_item:hover { background: rgba(255, 255, 255, 0.03); }
+  .faq_btn { width: 100%; padding: 20px 8px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-weight: 500; font-size: 0.98rem; text-align: left; color: #ffffff; }
+  .faq_btn span:last-child { font-family: var(--mono); color: var(--orange); font-size: 1.15rem; flex-shrink: 0; }
+  .faq_ans { max-height: 0; overflow: hidden; padding: 0 8px; font-size: 0.875rem; line-height: 1.6; color: rgba(255, 255, 255, 0.76); transition: max-height 0.35s var(--ease), padding 0.35s var(--ease); }
+  .faq_item.is-open .faq_ans { max-height: 180px; padding: 0 8px 20px; }
+  @media (max-width: 960px) {
+    .faq_split { grid-template-columns: 1fr; gap: 28px; }
+    .sec_faq-dark { padding: 64px 16px; }
+  }
+
+  /* Full-Screen 100vh Framing + Kinetic Hero Expand + Scroll Parallax */
+  @media (min-width: 961px) {
+    #console {
+      min-height: 2150px;
+      padding: 0;
+      overflow: visible;
+    }
+    #console .prod_hero-wrap {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      max-width: 100%;
+      padding: 156px 28px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      overflow: hidden;
+    }
+    #console .prod_hero-header { margin-bottom: 22px; }
+    #console .console_stage { margin-top: 0; width: 100%; max-width: 880px; }
+    #console .prod_hero-header,
+    #console .console_stage {
+      will-change: transform, opacity, filter;
+      transform-origin: center center;
+    }
+    #problem, #tamper-test, #features, #use-cases, #pricing, #faq, #footer {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    #use-cases { padding-top: 96px; padding-bottom: 96px; }
+    #pricing { padding-top: 96px; padding-bottom: 96px; }
+    .anim_sec .wrap_std {
+      will-change: transform, opacity;
+      transform: translate3d(0, calc(var(--sec-p, 0) * 20px), 0) scale(calc(1 - (var(--sec-abs, 0) * 0.03)));
+      opacity: calc(1 - (var(--sec-abs, 0) * 0.28));
+    }
+    #problem .solution_card:nth-child(2),
+    #features .feat_card:nth-child(2),
+    #pricing .price_card.is-featured {
+      transform: translate3d(0, calc(var(--sec-p, 0) * -22px), 0);
+    }
+  }
+
+  /* Varied Section & Card Scroll-Reveal Animations */
+  .anim_sec .sec_head,
+  .anim_sec .prob_split-head,
+  .anim_sec .price_head,
+  .anim_sec .faq_left {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.75s var(--ease), transform 0.75s var(--ease);
+  }
+  .anim_sec.is-inview .sec_head,
+  .anim_sec.is-inview .prob_split-head,
+  .anim_sec.is-inview .price_head,
+  .anim_sec.is-inview .faq_left {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Scale + Rise (#problem, #architecture) */
+  #problem .solution_card, #problem .bento_card,
+  #architecture .arch_tile {
+    opacity: 0;
+    transform: translateY(28px) scale(0.95);
+    transition: opacity 0.7s var(--ease), transform 0.7s var(--ease), border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  #problem.is-inview .solution_card, #problem.is-inview .bento_card,
+  #architecture.is-inview .arch_tile {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Blur-Slide (#tamper-test) */
+  #tamper-test .tamper_unified {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+    filter: blur(6px);
+    transition: opacity 0.8s var(--ease), transform 0.8s var(--ease), filter 0.8s var(--ease);
+  }
+  #tamper-test.is-inview .tamper_unified {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+
+  /* 3D Perspective Tilt (#features) */
+  #features .feat_card {
+    opacity: 0;
+    transform: perspective(900px) rotateX(9deg) translateY(32px);
+    transition: opacity 0.75s var(--ease), transform 0.75s var(--ease), border-color 0.3s ease, background 0.3s ease;
+  }
+  #features.is-inview .feat_card {
+    opacity: 1;
+    transform: perspective(900px) rotateX(0deg) translateY(0);
+  }
+
+  /* Slide-Left & Upward Lift (#use-cases, #pricing, #faq) */
+  #use-cases .uc_cell, #pricing .price_card, #faq .faq_item {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.65s var(--ease), transform 0.65s var(--ease), background 0.25s ease, border-color 0.25s ease;
+  }
+  #use-cases.is-inview .uc_cell, #pricing.is-inview .price_card, #faq.is-inview .faq_item {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Interactive Stagger Delays */
+  .is-inview .solution_card:nth-child(2), .is-inview .feat_card:nth-child(2), .is-inview .price_card:nth-child(2), .is-inview .uc_cell:nth-child(2), .is-inview .arch_tile:nth-child(2), .is-inview .faq_item:nth-child(2) { transition-delay: 0.08s; }
+  .is-inview .solution_card:nth-child(3), .is-inview .feat_card:nth-child(3), .is-inview .price_card:nth-child(3), .is-inview .uc_cell:nth-child(3), .is-inview .arch_tile:nth-child(3), .is-inview .faq_item:nth-child(3) { transition-delay: 0.16s; }
+  .is-inview .uc_cell:nth-child(4), .is-inview .arch_tile:nth-child(4), .is-inview .faq_item:nth-child(4) { transition-delay: 0.22s; }
+  .is-inview .uc_cell:nth-child(5), .is-inview .arch_tile:nth-child(5) { transition-delay: 0.28s; }
+  .is-inview .uc_cell:nth-child(6), .is-inview .arch_tile:nth-child(6) { transition-delay: 0.34s; }
+
+  /* Subtle Pointer Spotlight Sheen on Interactive Cards */
+  .feat_card::after, .price_card::after, .bento_card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 110, 56, 0.14), transparent 65%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .feat_card:hover::after, .price_card:hover::after, .bento_card:hover::after { opacity: 1; }
+
+  @media (max-width: 960px) {
+    .grid_2, .grid_3, .grid_4, .steps_5, .tamper_box { grid-template-columns: 1fr; }
+    .sec_glass, .sec_white, .sec_blush { padding: 52px 16px; }
+  }
+
+  /* ================= FLUTED GLASS FOOTER + PILOT FORM ================= */
+  .section_footer {
+    position: relative;
+    background: #0d0302 url('../assets/hero_bg_th.jpg') center center / cover no-repeat;
+    color: #ffffff;
+    overflow: hidden;
+  }
+  .footer_bg-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .section_footer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(8, 2, 1, 0.96) 0%, rgba(16, 4, 2, 0.42) 22%, rgba(16, 4, 2, 0.44) 60%, rgba(8, 2, 1, 0.86) 100%);
+    z-index: 1;
+  }
+  .footer_ribs {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image: linear-gradient(90deg, rgba(255,240,225,0.05) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.12) 96%, rgba(255,235,215,0.03) 100%);
+    background-size: clamp(26px, 2.35vw, 38px) 100%;
+  }
+  .footer_grid-top {
+    position: relative;
+    z-index: 2;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 76px 28px 56px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 44px;
+    align-items: center;
+  }
+  .pilot_form-card {
+    background: rgba(14, 4, 2, 0.72);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pilot_form-card input,
+  .pilot_form-card select {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 0.875rem;
+  }
+  .footer_inner { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: 16px 28px 52px; }
+  .footer_sitemap { display: grid; grid-template-columns: 1.8fr 1fr 1fr 1fr; gap: 36px; border-top: 1px solid rgba(255, 255, 255, 0.14); padding-top: 32px; }
+  .footer_col h5 { font-family: var(--mono); font-size: 0.6875rem; color: rgba(255, 255, 255, 0.62); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 12px; }
+  .footer_col a { display: block; font-size: 0.8125rem; color: rgba(255, 255, 255, 0.84); padding: 4px 0; }
+  .footer_col a:hover { color: #ffffff; }
+  @media (max-width: 860px) { .footer_grid-top, .footer_sitemap { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar_component">
+  <div class="navbar_container">
+    <a href="../index.html" class="navbar_logo-pill">
+      <svg width="24" height="22" viewBox="0 0 28 24" fill="none" aria-hidden="true">
+        <path d="M14 2L26 22H21.5L14 9.2L6.5 22H2L14 2Z" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M14 9.5L20 20H8L14 9.5Z" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M14 14.5L17 19.5H11L14 14.5Z" fill="#ffffff"/>
+      </svg>
+      <span>Products.mst</span>
+    </a>
+
+    <nav class="navbar_menu-pill" aria-label="Primary">
+      <div class="navbar_links">
+        <a href="#problem" class="nav_link">Problem</a>
+        <a href="#tamper-test" class="nav_link">Tamper Test</a>
+        <a href="#features" class="nav_link">Features</a>
+        <a href="#how-it-works" class="nav_link">How It Works</a>
+        <a href="#pricing" class="nav_link">Pricing</a>
+        <a href="#faq" class="nav_link">FAQ</a>
+      </div>
+      <div class="navbar_actions">
+        <a href="#tamper-test" class="btn-white-pill">Launch Demo</a>
+        <a href="#footer" class="btn-dark-outline">Request Pilot</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<!-- SHARED FLUTED VIDEO BACKDROP SHELL -->
+<div class="prod_dark-shell">
+  <div class="prod_backdrop-sticky" aria-hidden="true">
+    <video class="prod_hero-video" autoplay muted loop playsinline preload="auto" poster="../assets/hero_bg_th.jpg">
+      <source src="../assets/dark_red_hero_video.webm" type="video/webm">
+    </video>
+    <div class="prod_hero-ribs"></div>
+    <div class="prod_hero-fade"></div>
+  </div>
+
+  <!-- 1. HERO + APPROVER QUEUE CONSOLE -->
+  <section class="prod_hero" id="console">
+    <div class="prod_hero-wrap">
+      <div class="prod_hero-header">
+        <h1 class="prod_h1">Approve Photos with Proof.</h1>
+        <p class="prod_sub">Capture, AI-check, and seal photos or documents on MST Chain—verifiable anywhere via link or QR.</p>
+        <div class="prod_cta-row">
+          <a href="#tamper-test" class="btn-white-pill">Launch Demo</a>
+          <a href="#footer" class="btn-dark-outline">Request Pilot</a>
+        </div>
+      </div>
+
+      <div class="console_stage">
+        <div class="console_glass-frame" style="background:rgba(14,4,2,0.78);border:1px solid rgba(255,255,255,0.20);">
+          <div class="console_topbar" style="background:rgba(18,5,3,0.92);border-bottom:1px solid rgba(255,255,255,0.12);color:rgba(255,255,255,0.78);">
+            <div class="console_dots"><span></span><span></span><span></span></div>
+            <span>ProofLens · Product Walkthrough</span>
+            <span>MST Coral Testnet</span>
+          </div>
+          <div style="position:relative;aspect-ratio:16 / 9;background:#080201;">
+            <video id="heroDemoVideo" autoplay muted loop playsinline controls preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block;">
+              <source src="../assets/prooflens-demo-16x9.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PROBLEM & STATS -->
+  <section class="sec_glass anim_sec" id="problem">
+    <div class="wrap_std">
+      <div class="prob_split-head">
+        <div class="prob_split-left">
+          <h2 class="sec_h2">Photos Are Easy to Fake.<br>Proof Shouldn't Be Hard.</h2>
+        </div>
+        <div class="prob_actions">
+          <a href="#footer" class="btn-white-pill">Request Pilot</a>
+          <a href="#tamper-test" class="btn-dark-outline">Launch Demo</a>
+        </div>
+      </div>
+
+      <div class="prob_grid3">
+        <!-- Card 1 -->
+        <article class="solution_card">
+          <img src="../assets/prob_reused_photos.jpg" alt="Duplicate detection scan across reused shopfront inspection photos" loading="lazy">
+          <div class="solution_card-scrim"></div>
+          <h3 class="solution_card-title">Reused &amp; Staged Photos</h3>
+          <div class="solution_card-footer">
+            <p class="solution_card-desc">Recycled photos from past jobs get unfinished work approved twice.</p>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="solution_card">
+          <img src="../assets/prob_ai_edits.jpg" alt="Forensic pixel grid detecting AI-manipulated damage photo" loading="lazy">
+          <div class="solution_card-scrim"></div>
+          <h3 class="solution_card-title">AI Edits &amp; Deepfakes</h3>
+          <div class="solution_card-footer">
+            <p class="solution_card-desc">AI tools fabricate damage photos and edited invoices in minutes.</p>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="solution_card">
+          <img src="../assets/prob_lost_metadata.jpg" alt="Compressed chat photo with stripped GPS and timestamp metadata" loading="lazy">
+          <div class="solution_card-scrim"></div>
+          <h3 class="solution_card-title">Lost Chat Metadata</h3>
+          <div class="solution_card-footer">
+            <p class="solution_card-desc">Chat apps strip time, GPS, and device proof from field photos.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="bento_card">
+        <div class="bento_head">
+          <div>
+            <div class="bento_title">Industry Fraud &amp; Detection Benchmark</div>
+            <div class="bento_legend">
+              <span><i class="bento_dot" style="background:var(--crimson);"></i> US Insurers (Verisk 2026)</span>
+              <span><i class="bento_dot" style="background:#d97706;"></i> Human Spot Accuracy (Milliman 2025)</span>
+            </div>
+          </div>
+          <div class="bento_tools" aria-hidden="true">
+            <span class="bento_icon-btn">↗</span>
+            <span class="bento_icon-btn">◷</span>
+          </div>
+        </div>
+
+        <div class="bento_ruler-wrap">
+          <div class="bento_ruler-metrics">
+            <div class="bento_metric-pill">
+              <div>
+                <p class="eyebrow_mono" style="margin-bottom:4px;color:var(--orange);">US DATA · VERISK (2026)</p>
+                <span>Insurers surveyed reporting higher digital media fraud from AI editing tools.</span>
+              </div>
+              <strong>98%</strong>
+            </div>
+            <div class="bento_metric-pill">
+              <div>
+                <p class="eyebrow_mono" style="margin-bottom:4px;color:#f59e0b;">GLOBAL DATA · MILLIMAN (2025)</p>
+                <span>Human accuracy at spotting AI-manipulated damage photos without tools.</span>
+              </div>
+              <strong>50%</strong>
+            </div>
+          </div>
+
+          <svg viewBox="0 0 900 76" width="100%" height="64" preserveAspectRatio="none" aria-hidden="true" style="display:block;">
+            <path d="M 40 68 C 190 68, 220 26, 430 26" fill="none" stroke="rgba(245,158,11,0.65)" stroke-width="2.2"/>
+            <circle cx="430" cy="26" r="4.5" fill="#f59e0b"/>
+            <path d="M 420 68 C 570 68, 620 14, 860 14" fill="none" stroke="rgba(255,90,20,0.85)" stroke-width="2.4"/>
+            <circle cx="860" cy="14" r="4.5" fill="#ff5a14"/>
+          </svg>
+          <div class="bento_ticks"></div>
+          <div class="bento_scale">
+            <span>0%</span><span>20%</span><span>40%</span><span>50%</span><span>60%</span><span>80%</span><span>98%</span><span>100%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. INTERACTIVE SHA-256 TAMPER TEST -->
+  <section class="sec_glass anim_sec" id="tamper-test" style="padding-top:24px;">
+    <div class="wrap_std">
+      <div class="sec_head">
+        <h2 class="sec_h2">Change One Pixel. Watch the Proof Break.</h2>
+        <p class="sec_sub">Live upload simulation: watch a captured photo get sealed with SHA-256, flagged when edited, and verified on MST Chain in a continuous loop.</p>
+      </div>
+
+      <div class="bento_card tamper_unified">
+        <div>
+          <div class="bento_head" style="margin-bottom:14px;">
+            <div class="bento_title">Live Upload · PL-2048</div>
+            <div class="sum_pill" style="padding:5px 10px;"><span>Seal</span><strong id="sealPillText" style="color:#4ade80;margin-left:8px;">Active</strong></div>
+          </div>
+          <div class="receipt_split">
+            <div class="upload_preview">
+              <img id="tamperPhoto" src="../assets/prob_reused_photos.jpg" alt="Uploaded field verification photo">
+              <div class="scan_beam"></div>
+              <div class="upload_chip" id="uploadPhase">Original photo sealed</div>
+            </div>
+            <div class="receipt_card" style="display:flex;flex-direction:column;justify-content:center;">
+              <div class="receipt_row"><span>Meter</span><strong id="rcMeter">04821.6 kWh</strong></div>
+              <div class="receipt_row"><span>Invoice</span><strong>INV-0912</strong></div>
+              <div class="receipt_row"><span>Amount</span><strong id="rcAmount">₹ 98,500</strong></div>
+              <div class="receipt_row" style="border:none;"><span>Time</span><strong>11:42 IST · Pune</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tamper_divider">
+          <div>
+            <div class="bento_head" style="margin-bottom:10px;">
+              <div class="bento_title">File Integrity Check</div>
+              <span class="status_banner" id="tamperStatus" style="margin-bottom:0;">Verified · Matches Original</span>
+            </div>
+            <p style="font-size:0.82rem;color:rgba(255,255,255,0.72);line-height:1.45;">
+              Any change to the image or invoice produces a completely different SHA-256 fingerprint.
+            </p>
+            <div class="hash_pair">
+              <div class="hash_row">
+                <div class="hash_row-top"><span>Original Seal (SHA-256)</span><span>11:42 IST</span></div>
+                <div class="hash_val" id="sealedHash">Computing…</div>
+              </div>
+              <div class="hash_row">
+                <div class="hash_row-top"><span>Current File (SHA-256)</span><span id="hashStateLabel">Matched</span></div>
+                <div class="hash_val" id="currentHash">Computing…</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn-white-pill" id="btnAlterPixel">Simulate Edit</button>
+            <button type="button" class="btn-dark-outline" id="btnRestoreOrig">Reset File</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. KEY FEATURES & 5-STEP FLOW -->
+  <section class="sec_glass anim_sec" id="features" style="padding-top:24px;">
+    <div class="wrap_std">
+      <div class="sec_head">
+        <h2 class="sec_h2">Verification is <em style="font-style:italic;color:var(--orange);font-weight:400;">simple</em></h2>
+      </div>
+
+      <div class="grid_3" style="margin-bottom:32px;">
+        <!-- Card 01 -->
+        <article class="feat_card">
+          <div>
+            <div class="feat_num">01</div>
+            <h3 class="feat_title">Live capture link</h3>
+            <p class="feat_sub">Sent by WhatsApp or SMS—no app needed.</p>
+          </div>
+          <div class="feat_visual">
+            <img src="../assets/feat_live_capture.jpg" alt="Smartphone browser live camera capturing a field inspection photo via link" loading="lazy">
+          </div>
+        </article>
+
+        <!-- Card 02 -->
+        <article class="feat_card">
+          <div>
+            <div class="feat_num">02</div>
+            <h3 class="feat_title">AI &amp; tamper checks</h3>
+            <p class="feat_sub">Flags edits, reuse, and altered PDFs.</p>
+          </div>
+          <div class="feat_visual">
+            <img src="../assets/feat_ai_checks.jpg" alt="Forensic AI scan flagging altered invoice digits and reused field photo" loading="lazy">
+          </div>
+        </article>
+
+        <!-- Card 03 -->
+        <article class="feat_card">
+          <div>
+            <div class="feat_num">03</div>
+            <h3 class="feat_title">Verify anywhere</h3>
+            <p class="feat_sub">Human sign-off with link, QR, and API.</p>
+          </div>
+          <div class="feat_visual">
+            <img src="../assets/feat_verify_anywhere.jpg" alt="Dark glass verification card with QR code, check seal, and API webhook nodes" loading="lazy">
+          </div>
+        </article>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <a href="#footer" class="btn-white-pill">Request Pilot</a>
+        <a href="#how-it-works" class="btn-dark-outline">See how it works</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4B. FULL-SCREEN SCROLL HOW IT WORKS -->
+  <section class="sec_glass" id="how-it-works" style="padding:0;">
+    <div class="hiw_scroll-track" id="hiwTrack">
+      <div class="hiw_sticky-stage">
+        <div class="sec_head" style="margin-bottom:32px;">
+          <p class="eyebrow_mono">HOW IT WORKS</p>
+          <h2 class="sec_h2">From Capture to Chain in 5 Steps.</h2>
+        </div>
+
+        <div class="hiw_inner-grid">
+            <!-- Left: 5 Steps -->
+            <div class="hiw_steps-col" id="hiwStepsList">
+              <button type="button" class="hiw_step-btn is-active" data-step="0">
+                <span class="hiw_step-label">Create &amp; Send Link</span>
+                <span class="hiw_step-circle">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                </span>
+              </button>
+              <button type="button" class="hiw_step-btn" data-step="1">
+                <span class="hiw_step-label">Capture &amp; Seal</span>
+                <span class="hiw_step-circle">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </span>
+              </button>
+              <button type="button" class="hiw_step-btn" data-step="2">
+                <span class="hiw_step-label">AI Integrity Check</span>
+                <span class="hiw_step-circle">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+                </span>
+              </button>
+              <button type="button" class="hiw_step-btn" data-step="3">
+                <span class="hiw_step-label">Human Sign-Off</span>
+                <span class="hiw_step-circle">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+                </span>
+              </button>
+              <button type="button" class="hiw_step-btn" data-step="4">
+                <span class="hiw_step-label">Verify Anywhere</span>
+                <span class="hiw_step-circle">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+                </span>
+              </button>
+            </div>
+
+            <!-- Middle: Curved Scroll Spine -->
+            <div class="hiw_spine-col" aria-hidden="true">
+              <svg width="88" height="390" viewBox="0 0 88 390" style="overflow:visible;">
+                <path id="hiwCurvePath" d="M 52 0 L 52 10 C 52 34, 18 38, 18 50 C 18 62, 52 66, 52 94 L 52 390" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="2.5"/>
+                <circle id="hiwCurveHalo" cx="18" cy="50" r="13" fill="rgba(255, 255, 255, 0.28)"/>
+                <circle id="hiwCurveDot" cx="18" cy="50" r="5.5" fill="#ffffff"/>
+              </svg>
+              <span class="hiw_spine-label" id="hiwStepTag" style="top:50px;">Step 1</span>
+            </div>
+
+            <!-- Right: Detail Card + Action Summary -->
+            <div class="hiw_detail-col">
+              <div class="hiw_detail-card">
+                <h3 id="hiwCardTitle">Create &amp; Send Link</h3>
+                <ul class="hiw_checklist" id="hiwChecklist">
+                  <li><span class="hiw_chk">✓</span><span>Create a task ID in dashboard or REST API</span></li>
+                  <li><span class="hiw_chk">✓</span><span>Send capture link via WhatsApp, SMS, or email</span></li>
+                  <li><span class="hiw_chk">✓</span><span>Works directly in phone browser—no app install</span></li>
+                  <li><span class="hiw_chk">✓</span><span>Custom due time and task instructions attached</span></li>
+                </ul>
+              </div>
+
+              <div>
+                <h3 class="hiw_action-title" id="hiwActionTitle">Start in Seconds</h3>
+                <p class="hiw_action-desc" id="hiwActionDesc" style="margin-top:6px;">
+                  Field teams open the link, point their camera, and submit verified proof without downloading any app.
+                </p>
+              </div>
+
+              <div class="hiw_bottom-pill">
+                <span style="font-size:0.95rem;line-height:1;">∞</span>
+                <span id="hiwBottomNote">Hashes &amp; event types only — never raw images or PII.</span>
+              </div>
+            </div>
+          </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. USE CASES (DARK-RED FLUTED GLASS) -->
+  <section class="sec_glass anim_sec" id="use-cases">
+    <div class="wrap_std">
+      <div class="sec_head">
+        <p class="eyebrow_mono">USE CASES</p>
+        <h2 class="sec_h2">Where Teams Use <span class="accent-red">ProofLens</span></h2>
+        <p class="sec_sub">Any team that pays, approves, or settles a claim based on a photo or document.</p>
+      </div>
+
+      <div class="uc_arch-grid">
+        <article class="uc_cell">
+          <div class="uc_dot-art">
+            <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true">
+              <defs><pattern id="dotP1" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#ff5a14"/></pattern></defs>
+              <rect x="4" y="4" width="56" height="56" fill="url(#dotP1)" opacity="0.45"/>
+              <rect x="26" y="26" width="56" height="56" fill="url(#dotP1)"/>
+            </svg>
+          </div>
+          <div class="uc_cell-body">
+            <div class="uc_cell-head"><h3>FMCG &amp; BTL Agencies</h3><span class="uc_arrow">┐</span></div>
+            <p>Verify live shelf displays and retail activations—stopping duplicate shop photos before payout.</p>
+          </div>
+        </article>
+
+        <article class="uc_cell">
+          <div class="uc_dot-art">
+            <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true">
+              <defs><pattern id="dotP2" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#ff5a14"/></pattern></defs>
+              <circle cx="36" cy="48" r="30" fill="url(#dotP2)" opacity="0.42"/>
+              <circle cx="50" cy="36" r="30" fill="url(#dotP2)"/>
+            </svg>
+          </div>
+          <div class="uc_cell-body">
+            <div class="uc_cell-head"><h3>Insurance Claims</h3><span class="uc_arrow">┐</span></div>
+            <p>Flag AI-altered damage photos and confirm surveyor visits with sealed time and GPS.</p>
+          </div>
+        </article>
+
+        <article class="uc_cell">
+          <div class="uc_dot-art">
+            <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true">
+              <defs><pattern id="dotP3" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#ff5a14"/></pattern></defs>
+              <path d="M4 78 C 36 78, 56 44, 82 8 L 82 78 Z" fill="url(#dotP3)"/>
+            </svg>
+          </div>
+          <div class="uc_cell-body">
+            <div class="uc_cell-head"><h3>Logistics Delivery</h3><span class="uc_arrow">┐</span></div>
+            <p>Eliminate disputed deliveries with sealed drop-off photos and public verify links.</p>
+          </div>
+        </article>
+
+        <article class="uc_cell">
+          <div class="uc_dot-art">
+            <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true">
+              <defs><pattern id="dotP4" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#ff5a14"/></pattern></defs>
+              <polygon points="44,6 82,44 44,82 6,44" fill="url(#dotP4)" opacity="0.78"/>
+            </svg>
+          </div>
+          <div class="uc_cell-body">
+            <div class="uc_cell-head"><h3>Real Estate Progress</h3><span class="uc_arrow">┐</span></div>
+            <p>Give owners, contractors, and lenders one tamper-evident site progress record.</p>
+          </div>
+        </article>
+
+        <article class="uc_cell">
+          <div class="uc_dot-art">
+            <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true">
+              <defs><pattern id="dotP5" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#ff5a14"/></pattern></defs>
+              <rect x="8" y="44" width="20" height="36" fill="url(#dotP5)" opacity="0.45"/>
+              <rect x="34" y="26" width="20" height="54" fill="url(#dotP5)" opacity="0.72"/>
+              <rect x="60" y="10" width="20" height="70" fill="url(#dotP5)"/>
+            </svg>
+          </div>
+          <div class="uc_cell-body">
+            <div class="uc_cell-head"><h3>Facility Audits</h3><span class="uc_arrow">┐</span></div>
+            <p>Ensure cleaning and maintenance sign-offs use fresh, non-recycled site photos.</p>
+          </div>
+        </article>
+
+        <article class="uc_cell">
+          <div class="uc_dot-art">
+            <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true">
+              <defs><pattern id="dotP6" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#ff5a14"/></pattern></defs>
+              <path d="M44 6 L78 20 V46 C78 65 62 77 44 83 C26 77 10 65 10 46 V20 Z" fill="url(#dotP6)" opacity="0.86"/>
+            </svg>
+          </div>
+          <div class="uc_cell-body">
+            <div class="uc_cell-head"><h3>NBFC &amp; HR Checks</h3><span class="uc_arrow">┐</span></div>
+            <p>Verify onboarding documents, marksheets, and field premises with clear audit trails.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 7. PRICING (DARK AURA) & FAQ -->
+<section class="sec_pricing-dark anim_sec" id="pricing">
+  <video class="prod_hero-video" autoplay muted loop playsinline preload="metadata" poster="../assets/hero_bg_th.jpg">
+    <source src="../assets/dark_red_hero_video.webm" type="video/webm">
+  </video>
+  <div class="prod_hero-ribs" aria-hidden="true"></div>
+  <div class="wrap_std">
+    <div class="price_head">
+      <h2>Start with a pilot.<br>Pay for what you verify.</h2>
+      <p>Validate on one workflow first, then move cleanly into volume pricing or an enterprise SLA.</p>
+    </div>
+
+    <div class="price_grid">
+      <!-- Card 1 -->
+      <article class="price_card">
+        <div class="price_aura" aria-hidden="true"></div>
+        <div class="price_body">
+          <div class="price_name">Paid Pilot</div>
+          <div class="price_val"><strong>60–90</strong><span>days</span></div>
+          <div class="price_divider">Features</div>
+          <ul class="price_list">
+            <li><span class="price_chk">✓</span><span>One live workflow setup</span></li>
+            <li><span class="price_chk">✓</span><span>WhatsApp / SMS capture link</span></li>
+            <li><span class="price_chk">✓</span><span>AI edit &amp; reuse detection</span></li>
+            <li><span class="price_chk">✓</span><span>Team onboarding &amp; training</span></li>
+            <li><span class="price_chk">✓</span><span>Agreed success metrics review</span></li>
+          </ul>
+          <a href="#footer" class="price_btn">Get Started</a>
+        </div>
+      </article>
+
+      <!-- Card 2 (Featured) -->
+      <article class="price_card is-featured">
+        <div class="price_aura" aria-hidden="true"></div>
+        <div class="price_body">
+          <div class="price_name">Pay Per Verification</div>
+          <div class="price_val"><strong>Tiered</strong><span>/ volume</span></div>
+          <div class="price_divider">Features</div>
+          <ul class="price_list">
+            <li><span class="price_chk">✓</span><span>Monthly minimum + per-check rate</span></li>
+            <li><span class="price_chk">✓</span><span>Volume tiers by approver seats</span></li>
+            <li><span class="price_chk">✓</span><span>Public QR &amp; PDF proof packs</span></li>
+            <li><span class="price_chk">✓</span><span>MST Chain hash-only registry</span></li>
+            <li><span class="price_chk">✓</span><span>Priority ops team support</span></li>
+          </ul>
+          <a href="#footer" class="price_btn">Get Started</a>
+        </div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="price_card">
+        <div class="price_aura" aria-hidden="true"></div>
+        <div class="price_body">
+          <div class="price_name">Enterprise &amp; API</div>
+          <div class="price_val"><strong>Custom</strong><span>/ annual</span></div>
+          <div class="price_divider">Features</div>
+          <ul class="price_list">
+            <li><span class="price_chk">✓</span><span>REST API &amp; real-time webhooks</span></li>
+            <li><span class="price_chk">✓</span><span>Custom workflows &amp; AI thresholds</span></li>
+            <li><span class="price_chk">✓</span><span>Security &amp; DPDP data review</span></li>
+            <li><span class="price_chk">✓</span><span>Dedicated account &amp; SLA</span></li>
+            <li><span class="price_chk">✓</span><span>Unlimited verifier roles &amp; audit logs</span></li>
+          </ul>
+          <a href="#footer" class="price_btn">Get Started</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec_faq-dark anim_sec" id="faq">
+  <video class="prod_hero-video" autoplay muted loop playsinline preload="metadata" poster="../assets/hero_bg_th.jpg">
+    <source src="../assets/dark_red_hero_video.webm" type="video/webm">
+  </video>
+  <div class="prod_hero-ribs" aria-hidden="true"></div>
+  <div class="wrap_std">
+    <div class="faq_split">
+      <div class="faq_left">
+        <p class="eyebrow_mono">FAQ</p>
+        <h2>Questions, Answered.</h2>
+        <p>Everything operations, compliance, and engineering teams ask before launching a ProofLens pilot.</p>
+        <div class="faq_docs">
+          <span>DOCS:</span>
+          <a href="https://docs.mstblockchain.com/" target="_blank" rel="noopener">Developer Docs</a>
+          <span>·</span>
+          <a href="https://mstscan.com/" target="_blank" rel="noopener">MST Scan</a>
+          <span>·</span>
+          <a href="https://coral.mstscan.com/" target="_blank" rel="noopener">Coral Testnet</a>
+        </div>
+      </div>
+
+      <div class="faq_list" id="faqList">
+        <div class="faq_item is-open">
+          <button class="faq_btn" type="button"><span>Does ProofLens prove a scene is real?</span><span>−</span></button>
+          <div class="faq_ans">ProofLens is tamper-evident: it proves a file has not changed since capture and records who approved it. AI tags are likelihoods that a human reviewer confirms.</div>
+        </div>
+        <div class="faq_item">
+          <button class="faq_btn" type="button"><span>Is the photo or document stored on the blockchain?</span><span>+</span></button>
+          <div class="faq_ans">No. Only SHA-256 fingerprints and event logs are written to MST Chain. Files and personal details remain off-chain.</div>
+        </div>
+        <div class="faq_item">
+          <button class="faq_btn" type="button"><span>Does the sender need to install an app?</span><span>+</span></button>
+          <div class="faq_ans">No. They open the live capture link in their mobile browser and take the photo directly.</div>
+        </div>
+        <div class="faq_item">
+          <button class="faq_btn" type="button"><span>Can ProofLens connect to our systems?</span><span>+</span></button>
+          <div class="faq_ans">Yes, via REST API and webhooks, plus public verify links and QR codes that require no login.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. REQUEST PILOT & FLUTED FOOTER -->
+<footer class="section_footer" id="footer">
+  <video class="footer_bg-video" autoplay muted loop playsinline preload="metadata" poster="../assets/hero_bg_th.jpg">
+    <source src="../assets/dark_red_hero_video.webm" type="video/webm">
+  </video>
+  <div class="footer_ribs" aria-hidden="true"></div>
+  <div class="footer_grid-top">
+    <div>
+      <p class="eyebrow_mono" style="color:var(--orange);">GET STARTED</p>
+      <h2 style="font-size:clamp(2rem,3.4vw,2.9rem);font-weight:400;line-height:1.1;margin-bottom:14px;">See ProofLens on your own workflow.</h2>
+      <p style="font-size:0.9375rem;line-height:1.55;color:rgba(255,255,255,0.80);margin-bottom:20px;">Try the two-minute demo or tell us what you need to prove. ProofLens is tamper-evident; AI results are likelihoods reviewed by your team.</p>
+    </div>
+
+    <form class="pilot_form-card" id="pilotForm">
+      <input type="text" placeholder="Full name *" required>
+      <input type="email" placeholder="Work email *" required>
+      <input type="text" placeholder="Company &amp; role *" required>
+      <select required>
+        <option value="">Select use case *</option>
+        <option>FMCG &amp; BTL activations</option>
+        <option>Insurance claim photos</option>
+        <option>Document &amp; onboarding checks</option>
+        <option>Logistics delivery proof</option>
+        <option>Real estate / facility audits</option>
+      </select>
+      <button type="submit" class="btn-white-pill" style="width:100%;">Request Pilot →</button>
+      <div id="pilotSuccess" style="display:none;font-family:var(--mono);font-size:0.75rem;color:#4ade80;">✓ Pilot request received. Our team will reach out shortly.</div>
+    </form>
+  </div>
+
+  <div class="footer_inner">
+    <div class="footer_sitemap">
+      <div>
+        <strong style="display:block;font-size:0.875rem;margin-bottom:8px;">MST PROOFLENS</strong>
+        <p style="font-size:0.75rem;line-height:1.5;color:rgba(255,255,255,0.72);max-width:34ch;">Capture it. Check it. Prove it. AI image &amp; document verification built on MST Layer-1.</p>
+      </div>
+      <div class="footer_col">
+        <h5>PROOFLENS</h5>
+        <a href="#problem">Problem</a>
+        <a href="#tamper-test">Tamper Test</a>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+      </div>
+      <div class="footer_col">
+        <h5>ECOSYSTEM</h5>
+        <a href="../index.html">All Products</a>
+        <a href="https://www.avinyx.ai/" target="_blank" rel="noopener">Avinyx</a>
+        <a href="https://mstchain.com/" target="_blank" rel="noopener">MST Chain</a>
+        <a href="../product_chain/">Civic Case AI</a>
+      </div>
+      <div class="footer_col">
+        <h5>RESOURCES</h5>
+        <a href="https://docs.mstblockchain.com/" target="_blank" rel="noopener">Developer Docs</a>
+        <a href="https://coral.mstscan.com/" target="_blank" rel="noopener">Coral Testnet</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Queue selection
+  document.querySelectorAll('.queue_item').forEach(item => {
+    item.addEventListener('click', () => {
+      document.querySelectorAll('.queue_item').forEach(el => el.classList.remove('is-active'));
+      item.classList.add('is-active');
+    });
+  });
+
+  // FAQ accordion
+  document.querySelectorAll('#faqList .faq_btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.closest('.faq_item');
+      const was = item.classList.contains('is-open');
+      document.querySelectorAll('#faqList .faq_item').forEach(el => {
+        el.classList.remove('is-open');
+        el.querySelector('.faq_btn span:last-child').textContent = '+';
+      });
+      if (!was) {
+        item.classList.add('is-open');
+        btn.querySelector('span:last-child').textContent = '−';
+      }
+    });
+  });
+
+  // Live Browser SHA-256 Tamper Test + Looping Upload Simulation
+  (() => {
+    const sealedEl = document.getElementById('sealedHash');
+    const currentEl = document.getElementById('currentHash');
+    const statusEl = document.getElementById('tamperStatus');
+    const meterEl = document.getElementById('rcMeter');
+    const amtEl = document.getElementById('rcAmount');
+    const photoEl = document.getElementById('tamperPhoto');
+    const phaseEl = document.getElementById('uploadPhase');
+    const sealPillEl = document.getElementById('sealPillText');
+    const hashStateEl = document.getElementById('hashStateLabel');
+    const ORIG = { meter: '04821.6 kWh', amt: '₹ 98,500', img: '../assets/prob_reused_photos.jpg', phase: 'Original photo sealed' };
+    const ALT = { meter: '04821.7 kWh', amt: '₹ 1,98,500', img: '../assets/prob_ai_edits.jpg', phase: 'Pixel altered · mismatch' };
+    let sealedHex = '';
+    let manualPauseUntil = 0;
+    let loopStep = 0;
+
+    const sha256Hex = async (str) => {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    };
+
+    const applyState = async (state, isInit = false) => {
+      meterEl.textContent = state.meter;
+      amtEl.textContent = state.amt;
+      if (photoEl) photoEl.src = state.img;
+      if (phaseEl) phaseEl.textContent = state.phase;
+      const hex = await sha256Hex(`PL-2048|${state.meter}|${state.amt}|11:42IST`);
+      if (isInit) {
+        sealedHex = hex;
+        sealedEl.textContent = hex;
+      }
+      currentEl.textContent = hex;
+      const matches = hex === sealedHex;
+      statusEl.classList.toggle('is-broken', !matches);
+      statusEl.textContent = matches ? 'Verified · Matches Original' : 'Tampered · File Changed';
+      if (hashStateEl) {
+        hashStateEl.textContent = matches ? 'Matched' : 'Mismatch';
+        hashStateEl.style.color = matches ? '#4ade80' : '#f87171';
+      }
+      if (sealPillEl) {
+        sealPillEl.textContent = matches ? 'Active' : 'Broken';
+        sealPillEl.style.color = matches ? '#4ade80' : '#f87171';
+      }
+    };
+
+    applyState(ORIG, true);
+
+    setInterval(() => {
+      if (Date.now() < manualPauseUntil) return;
+      loopStep = (loopStep + 1) % 3;
+      applyState(loopStep === 1 ? ALT : ORIG);
+    }, 3200);
+
+    document.getElementById('btnAlterPixel')?.addEventListener('click', () => {
+      manualPauseUntil = Date.now() + 10000;
+      applyState(ALT);
+    });
+
+    document.getElementById('btnRestoreOrig')?.addEventListener('click', () => {
+      manualPauseUntil = Date.now() + 10000;
+      applyState(ORIG);
+    });
+  })();
+
+  // Pilot form
+  document.getElementById('pilotForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    document.getElementById('pilotSuccess').style.display = 'block';
+  });
+
+  // Scroll-Driven Section Reveals + Hero Video Fullscreen Expand + Continuous Section Parallax
+  (() => {
+    const secs = document.querySelectorAll('.anim_sec');
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-inview');
+          }
+        });
+      }, { threshold: 0.14 });
+      secs.forEach(s => obs.observe(s));
+    } else {
+      secs.forEach(s => s.classList.add('is-inview'));
+    }
+
+    const heroSec = document.getElementById('console');
+    const heroHeader = heroSec?.querySelector('.prod_hero-header');
+    const heroStage = heroSec?.querySelector('.console_stage');
+    const heroFrame = heroSec?.querySelector('.console_glass-frame');
+
+    let rafPending = false;
+    const updateScrollMotion = () => {
+      rafPending = false;
+      if (window.innerWidth <= 960) {
+        if (heroHeader) { heroHeader.style.opacity = ''; heroHeader.style.transform = ''; }
+        if (heroStage) { heroStage.style.opacity = ''; heroStage.style.transform = ''; }
+        if (heroFrame) { heroFrame.style.borderRadius = ''; }
+        return;
+      }
+
+      const vh = window.innerHeight || 800;
+
+      // 1. Hero sticky expand-to-fullscreen & silky cross-fade
+      if (heroSec && heroHeader && heroStage) {
+        const rect = heroSec.getBoundingClientRect();
+        const total = Math.max(1, heroSec.offsetHeight - vh);
+        const p = Math.min(1, Math.max(0, -rect.top / total));
+        const smooth = (t) => t * t * (3 - 2 * t);
+
+        // Phase A (0 -> 0.52): Header gently exits, video expands wide to fill screen
+        const expand = smooth(Math.min(1, p / 0.52));
+        heroHeader.style.opacity = String(Math.max(0, 1 - expand * 1.25));
+        heroHeader.style.transform = `translate3d(0, ${(-expand * 44).toFixed(1)}px, 0)`;
+
+        // Phase B (0.62 -> 1.0): Smooth ease-out dissolve with subtle blur into #problem
+        const fadeOut = smooth(Math.max(0, (p - 0.62) / 0.38));
+        const scale = 1 + expand * 0.48 + fadeOut * 0.04;
+        const videoOpacity = 1 - fadeOut * 0.72;
+        const blurPx = fadeOut * 6;
+        const liftY = -expand * 88;
+        heroStage.style.transform = `translate3d(0, ${liftY.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+        heroStage.style.opacity = videoOpacity.toFixed(3);
+        heroStage.style.filter = blurPx > 0.1 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
+        if (heroFrame) {
+          heroFrame.style.borderRadius = `${Math.max(0, 16 * (1 - expand)).toFixed(1)}px`;
+        }
+      }
+
+      // 2. Continuous viewport-progress parallax on all other sections
+      secs.forEach(sec => {
+        const r = sec.getBoundingClientRect();
+        const centerOffset = (r.top + r.height * 0.5 - vh * 0.5) / vh;
+        const norm = Math.max(-1, Math.min(1, centerOffset));
+        const absNorm = Math.min(1, Math.abs(norm));
+        sec.style.setProperty('--sec-p', norm.toFixed(3));
+        sec.style.setProperty('--sec-abs', (absNorm * absNorm).toFixed(3));
+      });
+    };
+
+    const onScroll = () => {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(updateScrollMotion);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    updateScrollMotion();
+
+    document.querySelectorAll('.feat_card, .price_card, .bento_card').forEach(card => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      }, { passive: true });
+    });
+  })();
+
+  // Scroll-Driven How It Works (5 Steps)
+  (() => {
+    const HIW_DATA = [
+      {
+        tag: 'Step 1', y: 50,
+        title: 'Create & Send Link',
+        items: [
+          'Create a task ID in dashboard or REST API',
+          'Send capture link via WhatsApp, SMS, or email',
+          'Works directly in phone browser—no app install',
+          'Custom due time and task instructions attached'
+        ],
+        actionTitle: 'Start in Seconds',
+        actionDesc: 'Field teams open the link, point their camera, and submit verified proof without downloading any app.',
+        note: 'Hashes & event types only — never raw images or PII.'
+      },
+      {
+        tag: 'Step 2', y: 122,
+        title: 'Capture & Seal',
+        items: [
+          'Live phone camera capture blocks gallery uploads',
+          'SHA-256 digital fingerprint generated instantly',
+          'Timestamp, GPS coordinates, and device sealed',
+          'Tamper-evident seal proves byte-for-byte integrity'
+        ],
+        actionTitle: 'Sealed at Source',
+        actionDesc: 'The exact moment a photo or document is captured, its fingerprint and context are locked before transit.',
+        note: 'Proves the file has not changed after capture.'
+      },
+      {
+        tag: 'Step 3', y: 195,
+        title: 'AI Integrity Check',
+        items: [
+          'Tags submission as Original, Edited, or AI-generated',
+          'Inspects pixel noise, PDF fonts, and altered amounts',
+          'Flags duplicate or reused photos across jobs',
+          'Outputs transparent likelihood reasons for review'
+        ],
+        actionTitle: 'Spot Manipulation Early',
+        actionDesc: 'Automated AI checks surface subtle edits and recycled photos before payouts or claims are approved.',
+        note: 'AI outputs are likelihoods reviewed by a person.'
+      },
+      {
+        tag: 'Step 4', y: 268,
+        title: 'Human Sign-Off',
+        items: [
+          'Reviewer inspects photo, map, AI tags, and timeline',
+          'Approve, reject, or request a live retake',
+          'Every decision is tied to an authenticated login',
+          'Optional reason notes logged alongside decision'
+        ],
+        actionTitle: 'People Stay in Control',
+        actionDesc: 'Approvers review flagged likelihoods in one queue and record accountable decisions with clear audit notes.',
+        note: 'Every approval is tied to a named reviewer.'
+      },
+      {
+        tag: 'Step 5', y: 340,
+        title: 'Verify Anywhere',
+        items: [
+          'Fingerprints & events anchored on MST Layer-1',
+          'Public verify link & QR require zero login',
+          'Export PDF proof pack with draft Section 63 cert',
+          'Real-time webhooks push status to your ERP'
+        ],
+        actionTitle: 'Shared Proof for Both Sides',
+        actionDesc: 'Brands, insurers, contractors, and auditors can independently verify every file anytime via link or QR.',
+        note: 'Publicly verifiable on MST Coral & Mainnet.'
+      }
+    ];
+
+    const track = document.getElementById('hiwTrack');
+    const btns = document.querySelectorAll('#hiwStepsList .hiw_step-btn');
+    const curvePath = document.getElementById('hiwCurvePath');
+    const curveDot = document.getElementById('hiwCurveDot');
+    const curveHalo = document.getElementById('hiwCurveHalo');
+    const stepTag = document.getElementById('hiwStepTag');
+    const cardTitle = document.getElementById('hiwCardTitle');
+    const checklist = document.getElementById('hiwChecklist');
+    const actionTitle = document.getElementById('hiwActionTitle');
+    const actionDesc = document.getElementById('hiwActionDesc');
+    const bottomNote = document.getElementById('hiwBottomNote');
+    const detailCol = document.querySelector('.hiw_detail-col');
+    let activeIdx = 0;
+    let currentY = 46;
+    let targetY = 46;
+    let rafId = null;
+
+    const renderSpine = (y) => {
+      if (curvePath) {
+        const y0 = Math.max(0, y - 48);
+        const y1 = Math.min(390, y + 48);
+        curvePath.setAttribute('d', `M 52 0 L 52 ${y0.toFixed(1)} C 52 ${(y - 22).toFixed(1)}, 18 ${(y - 16).toFixed(1)}, 18 ${y.toFixed(1)} C 18 ${(y + 16).toFixed(1)}, 52 ${(y + 22).toFixed(1)}, 52 ${y1.toFixed(1)} L 52 390`);
+      }
+      if (curveDot) curveDot.setAttribute('cy', y.toFixed(1));
+      if (curveHalo) curveHalo.setAttribute('cy', y.toFixed(1));
+      if (stepTag) stepTag.style.top = `${y.toFixed(1)}px`;
+    };
+
+    const tickSpine = () => {
+      const diff = targetY - currentY;
+      if (Math.abs(diff) < 0.4) {
+        currentY = targetY;
+        renderSpine(currentY);
+        rafId = null;
+        return;
+      }
+      currentY += diff * 0.16;
+      renderSpine(currentY);
+      rafId = requestAnimationFrame(tickSpine);
+    };
+
+    const setStep = (idx) => {
+      if (idx === activeIdx && cardTitle.dataset.init === '1') return;
+      cardTitle.dataset.init = '1';
+      activeIdx = idx;
+      const d = HIW_DATA[idx];
+      btns.forEach((b, i) => b.classList.toggle('is-active', i === idx));
+      targetY = d.y;
+      if (!rafId) rafId = requestAnimationFrame(tickSpine);
+      if (stepTag) stepTag.textContent = d.tag;
+
+      if (detailCol) detailCol.classList.add('is-switching');
+      setTimeout(() => {
+        if (cardTitle) cardTitle.textContent = d.title;
+        if (checklist) {
+          checklist.innerHTML = d.items.map(txt => `<li><span class="hiw_chk">✓</span><span>${txt}</span></li>`).join('');
+        }
+        if (actionTitle) actionTitle.textContent = d.actionTitle;
+        if (actionDesc) actionDesc.textContent = d.actionDesc;
+        if (bottomNote) bottomNote.textContent = d.note;
+        if (detailCol) detailCol.classList.remove('is-switching');
+      }, 120);
+    };
+
+    btns.forEach((btn, idx) => btn.addEventListener('click', () => setStep(idx)));
+
+    window.addEventListener('scroll', () => {
+      if (!track || window.innerWidth <= 960) return;
+      const rect = track.getBoundingClientRect();
+      const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+      const progress = Math.min(0.999, Math.max(0, -rect.top / scrollable));
+      const idx = Math.min(HIW_DATA.length - 1, Math.floor(progress * HIW_DATA.length));
+      setStep(idx);
+    }, { passive: true });
+  })();
+</script>
+</body>
+</html>
