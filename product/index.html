@@ -69,12 +69,31 @@
   .navbar_logo-pill {
     display: inline-flex;
     align-items: center;
-    gap: 12px;
-    padding: 13px 22px;
+    gap: 11px;
+    padding: 9px 18px;
     font-weight: 500;
     font-size: 0.9375rem;
     letter-spacing: -0.01em;
     flex-shrink: 0;
+  }
+  .navbar_logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+  }
+  .navbar_logo-title {
+    font-size: 0.9375rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+  }
+  .navbar_logo-sub {
+    font-size: 0.625rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.58);
+    margin-top: 2px;
   }
   .navbar_menu-pill {
     flex: 0 1 65%;
@@ -695,14 +714,12 @@
     .bento_ruler-metrics, .receipt_split { grid-template-columns: 1fr; }
   }
 
-  /* Scroll-Driven Full-Screen How It Works Showcase */
-  .hiw_scroll-track { position: relative; min-height: 2200px; width: 100%; }
+  /* Horizontal Auto-Advancing How It Works Timeline */
+  .hiw_scroll-track { position: relative; width: 100%; }
   .hiw_sticky-stage {
-    position: sticky;
-    top: 0;
-    min-height: 100vh;
+    position: relative;
     width: 100%;
-    padding: 96px 28px 56px;
+    padding: 96px 28px 96px;
     background: transparent;
     display: flex;
     flex-direction: column;
@@ -770,122 +787,136 @@
     }
     .arch_tile-tall { min-height: 280px; }
   }
-  .hiw_inner-grid {
+  .hiw_timeline-wrap {
     width: 100%;
-    max-width: 1120px;
+    max-width: 1320px;
     margin: 0 auto;
-    display: grid;
-    grid-template-columns: 1fr 110px 1.05fr;
-    gap: 20px;
+  }
+  .hiw_track-bar {
+    position: relative;
+    height: 20px;
+    margin-bottom: 28px;
+    display: flex;
     align-items: center;
   }
-  .hiw_detail-col {
+  .hiw_track-dashed {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    transform: translateY(-50%);
+    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0.28) 45%, transparent 45%);
+    background-size: 8px 1px;
+  }
+  .hiw_track-fill {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 1.5px;
+    width: 0%;
+    transform: translateY(-50%);
+    background: #ffffff;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hiw_track-dot {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.18), 0 0 14px rgba(255, 255, 255, 0.65);
+    transform: translate(-50%, -50%);
+    transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hiw_cols {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+  }
+  .hiw_card {
     display: flex;
     flex-direction: column;
-    gap: 18px;
-    max-width: 420px;
-    transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
-  }
-  .hiw_detail-col.is-switching {
-    opacity: 0.35;
-    transform: translateY(6px);
-  }
-  .hiw_steps-col { display: flex; flex-direction: column; gap: 16px; }
-  .hiw_step-btn {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 18px;
-    text-align: right;
+    text-align: left;
+    cursor: pointer;
     opacity: 0.34;
-    transition: opacity 0.25s ease, transform 0.25s var(--ease);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .hiw_step-btn:hover { opacity: 0.72; }
-  .hiw_step-btn.is-active { opacity: 1; }
-  .hiw_step-label { font-size: 0.78rem; font-weight: 500; color: rgba(255, 255, 255, 0.78); transition: font-size 0.25s ease, color 0.25s ease; }
-  .hiw_step-btn.is-active .hiw_step-label { font-size: 0.94rem; font-weight: 600; color: #ffffff; }
-  .hiw_step-circle {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.10);
-    border: 1.5px solid rgba(255, 255, 255, 0.18);
-    color: #ffffff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: width 0.25s var(--ease), height 0.25s var(--ease), background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  .hiw_card.is-revealed {
+    opacity: 1;
   }
-  .hiw_step-btn.is-active .hiw_step-circle {
-    width: 64px;
-    height: 64px;
-    background: rgba(255, 255, 255, 0.24);
-    border-color: rgba(255, 255, 255, 0.85);
-    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.08);
+  .hiw_card.is-current .hiw_card-num {
+    color: #ff6b4a;
   }
-  .hiw_spine-col { position: relative; height: 390px; display: flex; align-items: center; justify-content: center; }
-  .hiw_spine-label {
-    position: absolute;
-    left: 62px;
-    font-size: 0.78rem;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.94);
-    white-space: nowrap;
-    transform: translateY(-50%);
-    transition: top 0.18s linear;
-  }
-  .hiw_detail-card {
-    background: rgba(52, 24, 18, 0.54);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-    border: 1px solid rgba(255, 255, 255, 0.20);
-    border-radius: 14px;
-    padding: 22px 24px;
-    box-shadow: 0 24px 52px rgba(0, 0, 0, 0.34);
-  }
-  .hiw_detail-card h3 { font-size: 1.02rem; font-weight: 500; color: #ffffff; margin-bottom: 14px; }
-  .hiw_checklist { list-style: none; display: flex; flex-direction: column; gap: 9px; }
-  .hiw_checklist li {
+  .hiw_card-head {
     display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 0.76rem;
-    color: rgba(255, 255, 255, 0.90);
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+    min-height: 102px;
   }
-  .hiw_chk {
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: #6ea8ff;
-    color: #16181d;
-    font-size: 0.58rem;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+  .hiw_card-num {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.56);
+    transition: color 0.4s ease;
   }
-  .hiw_action-title { font-size: 1.48rem; font-weight: 500; letter-spacing: -0.02em; color: #ffffff; }
-  .hiw_action-desc { font-size: 0.84rem; line-height: 1.5; color: rgba(255, 255, 255, 0.76); }
-  .hiw_bottom-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 11px 16px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    font-size: 0.78rem;
-    color: rgba(255, 255, 255, 0.94);
+  .hiw_card-title {
+    font-size: 1.05rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+    line-height: 1.25;
   }
-  @media (max-width: 960px) {
-    .hiw_scroll-track { min-height: auto; }
-    .hiw_sticky-stage { position: static; min-height: auto; padding: 44px 16px; }
-    .hiw_inner-grid { grid-template-columns: 1fr; gap: 22px; }
-    .hiw_spine-col { display: none; }
-    .hiw_step-btn { justify-content: flex-start; flex-direction: row-reverse; text-align: left; }
-    .hiw_step-btn.is-active { transform: none; }
+  .hiw_card-desc {
+    font-size: 0.8125rem;
+    line-height: 1.48;
+    color: rgba(255, 255, 255, 0.74);
+  }
+  .hiw_card-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #090302;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .hiw_card.is-revealed .hiw_card-media {
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+  .hiw_card.is-current .hiw_card-media {
+    border-color: rgba(255, 255, 255, 0.44);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48);
+  }
+  .hiw_card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 0.32;
+    filter: grayscale(0.75);
+    transform: scale(1.03);
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hiw_card.is-revealed .hiw_card-media img {
+    opacity: 1;
+    filter: grayscale(0);
+    transform: scale(1);
+  }
+  @media (max-width: 1080px) {
+    .hiw_cols { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  }
+  @media (max-width: 720px) {
+    .hiw_sticky-stage { padding: 56px 16px; }
+    .hiw_track-bar { display: none; }
+    .hiw_cols { grid-template-columns: 1fr; gap: 24px; }
+    .hiw_card-head { min-height: auto; }
   }
 
   /* Problem Showcase (Split Header + 3 Visual Cards) */
@@ -1421,13 +1452,16 @@
 <!-- NAVBAR -->
 <header class="navbar_component">
   <div class="navbar_container">
-    <a href="../index.html" class="navbar_logo-pill">
-      <svg width="24" height="22" viewBox="0 0 28 24" fill="none" aria-hidden="true">
-        <path d="M14 2L26 22H21.5L14 9.2L6.5 22H2L14 2Z" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
-        <path d="M14 9.5L20 20H8L14 9.5Z" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-        <path d="M14 14.5L17 19.5H11L14 14.5Z" fill="#ffffff"/>
+    <a href="../index.html" class="navbar_logo-pill" aria-label="Proof Lens by MST">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M3 8V4.5C3 3.67 3.67 3 4.5 3H8M16 3H19.5C20.33 3 21 3.67 21 4.5V8M21 16V19.5C21 20.33 20.33 21 19.5 21H16M8 21H4.5C3.67 21 3 20.33 3 19.5V16" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>
+        <circle cx="12" cy="12" r="4.5" stroke="#ffffff" stroke-width="1.7"/>
+        <path d="M12 9.2L14.8 12L12 14.8L9.2 12L12 9.2Z" fill="#e53935"/>
       </svg>
-      <span>Products.mst</span>
+      <span class="navbar_logo-text">
+        <span class="navbar_logo-title">Proof Lens</span>
+        <span class="navbar_logo-sub">by MST</span>
+      </span>
     </a>
 
     <nav class="navbar_menu-pill" aria-label="Primary">
@@ -1461,7 +1495,7 @@
   <section class="prod_hero" id="console">
     <div class="prod_hero-wrap">
       <div class="prod_hero-header">
-        <h1 class="prod_h1">Approve Photos with Proof.</h1>
+        <h1 class="prod_h1">Proof Lens.</h1>
         <p class="prod_sub">Capture, AI-check, and seal photos or documents on MST Chain—verifiable anywhere via link or QR.</p>
         <div class="prod_cta-row">
           <a href="#tamper-test" class="btn-white-pill">Launch Demo</a>
@@ -1698,76 +1732,70 @@
           <h2 class="sec_h2">From Capture to Chain in 5 Steps.</h2>
         </div>
 
-        <div class="hiw_inner-grid">
-            <!-- Left: 5 Steps -->
-            <div class="hiw_steps-col" id="hiwStepsList">
-              <button type="button" class="hiw_step-btn is-active" data-step="0">
-                <span class="hiw_step-label">Create &amp; Send Link</span>
-                <span class="hiw_step-circle">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                </span>
-              </button>
-              <button type="button" class="hiw_step-btn" data-step="1">
-                <span class="hiw_step-label">Capture &amp; Seal</span>
-                <span class="hiw_step-circle">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-                </span>
-              </button>
-              <button type="button" class="hiw_step-btn" data-step="2">
-                <span class="hiw_step-label">AI Integrity Check</span>
-                <span class="hiw_step-circle">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-                </span>
-              </button>
-              <button type="button" class="hiw_step-btn" data-step="3">
-                <span class="hiw_step-label">Human Sign-Off</span>
-                <span class="hiw_step-circle">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
-                </span>
-              </button>
-              <button type="button" class="hiw_step-btn" data-step="4">
-                <span class="hiw_step-label">Verify Anywhere</span>
-                <span class="hiw_step-circle">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
-                </span>
-              </button>
-            </div>
-
-            <!-- Middle: Curved Scroll Spine -->
-            <div class="hiw_spine-col" aria-hidden="true">
-              <svg width="88" height="390" viewBox="0 0 88 390" style="overflow:visible;">
-                <path id="hiwCurvePath" d="M 52 0 L 52 10 C 52 34, 18 38, 18 50 C 18 62, 52 66, 52 94 L 52 390" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="2.5"/>
-                <circle id="hiwCurveHalo" cx="18" cy="50" r="13" fill="rgba(255, 255, 255, 0.28)"/>
-                <circle id="hiwCurveDot" cx="18" cy="50" r="5.5" fill="#ffffff"/>
-              </svg>
-              <span class="hiw_spine-label" id="hiwStepTag" style="top:50px;">Step 1</span>
-            </div>
-
-            <!-- Right: Detail Card + Action Summary -->
-            <div class="hiw_detail-col">
-              <div class="hiw_detail-card">
-                <h3 id="hiwCardTitle">Create &amp; Send Link</h3>
-                <ul class="hiw_checklist" id="hiwChecklist">
-                  <li><span class="hiw_chk">✓</span><span>Create a task ID in dashboard or REST API</span></li>
-                  <li><span class="hiw_chk">✓</span><span>Send capture link via WhatsApp, SMS, or email</span></li>
-                  <li><span class="hiw_chk">✓</span><span>Works directly in phone browser—no app install</span></li>
-                  <li><span class="hiw_chk">✓</span><span>Custom due time and task instructions attached</span></li>
-                </ul>
-              </div>
-
-              <div>
-                <h3 class="hiw_action-title" id="hiwActionTitle">Start in Seconds</h3>
-                <p class="hiw_action-desc" id="hiwActionDesc" style="margin-top:6px;">
-                  Field teams open the link, point their camera, and submit verified proof without downloading any app.
-                </p>
-              </div>
-
-              <div class="hiw_bottom-pill">
-                <span style="font-size:0.95rem;line-height:1;">∞</span>
-                <span id="hiwBottomNote">Hashes &amp; event types only — never raw images or PII.</span>
-              </div>
-            </div>
+        <div class="hiw_timeline-wrap" id="hiwTimeline">
+          <div class="hiw_track-bar" aria-hidden="true">
+            <div class="hiw_track-dashed"></div>
+            <div class="hiw_track-fill" id="hiwTrackFill" style="width:0%;"></div>
+            <div class="hiw_track-dot" id="hiwTrackDot" style="left:0%;"></div>
           </div>
+
+          <div class="hiw_cols" id="hiwCols">
+            <button type="button" class="hiw_card is-revealed is-current" data-step="0">
+              <div class="hiw_card-head">
+                <span class="hiw_card-num">01</span>
+                <h3 class="hiw_card-title">Create &amp; Send Link</h3>
+                <p class="hiw_card-desc">Create a task ID and send a browser capture link via WhatsApp, SMS, or email.</p>
+              </div>
+              <div class="hiw_card-media">
+                <img src="../assets/hero-team-preview.jpg" alt="Create and Send Link">
+              </div>
+            </button>
+
+            <button type="button" class="hiw_card" data-step="1">
+              <div class="hiw_card-head">
+                <span class="hiw_card-num">02</span>
+                <h3 class="hiw_card-title">Capture &amp; Seal</h3>
+                <p class="hiw_card-desc">Live camera capture locks SHA-256 fingerprint, GPS, and timestamp at source.</p>
+              </div>
+              <div class="hiw_card-media">
+                <img src="../assets/feat_live_capture.jpg" alt="Capture and Seal">
+              </div>
+            </button>
+
+            <button type="button" class="hiw_card" data-step="2">
+              <div class="hiw_card-head">
+                <span class="hiw_card-num">03</span>
+                <h3 class="hiw_card-title">AI Integrity Check</h3>
+                <p class="hiw_card-desc">Forensic AI checks pixel noise, PDF fonts, and duplicate reuse before review.</p>
+              </div>
+              <div class="hiw_card-media">
+                <img src="../assets/feat_ai_checks.jpg" alt="AI Integrity Check">
+              </div>
+            </button>
+
+            <button type="button" class="hiw_card" data-step="3">
+              <div class="hiw_card-head">
+                <span class="hiw_card-num">04</span>
+                <h3 class="hiw_card-title">Human Sign-Off</h3>
+                <p class="hiw_card-desc">Approvers inspect the evidence and record accountable, named audit decisions.</p>
+              </div>
+              <div class="hiw_card-media">
+                <img src="../assets/solution-vc-card.jpg" alt="Human Sign-Off">
+              </div>
+            </button>
+
+            <button type="button" class="hiw_card" data-step="4">
+              <div class="hiw_card-head">
+                <span class="hiw_card-num">05</span>
+                <h3 class="hiw_card-title">Verify Anywhere</h3>
+                <p class="hiw_card-desc">Fingerprints anchor on MST Layer-1 for instant public verification via link or QR.</p>
+              </div>
+              <div class="hiw_card-media">
+                <img src="../assets/feat_verify_anywhere.jpg" alt="Verify Anywhere">
+              </div>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -2227,150 +2255,74 @@
     });
   })();
 
-  // Scroll-Driven How It Works (5 Steps)
+  // Auto-Advancing Horizontal How It Works Timeline (5 Steps)
   (() => {
-    const HIW_DATA = [
-      {
-        tag: 'Step 1', y: 50,
-        title: 'Create & Send Link',
-        items: [
-          'Create a task ID in dashboard or REST API',
-          'Send capture link via WhatsApp, SMS, or email',
-          'Works directly in phone browser—no app install',
-          'Custom due time and task instructions attached'
-        ],
-        actionTitle: 'Start in Seconds',
-        actionDesc: 'Field teams open the link, point their camera, and submit verified proof without downloading any app.',
-        note: 'Hashes & event types only — never raw images or PII.'
-      },
-      {
-        tag: 'Step 2', y: 122,
-        title: 'Capture & Seal',
-        items: [
-          'Live phone camera capture blocks gallery uploads',
-          'SHA-256 digital fingerprint generated instantly',
-          'Timestamp, GPS coordinates, and device sealed',
-          'Tamper-evident seal proves byte-for-byte integrity'
-        ],
-        actionTitle: 'Sealed at Source',
-        actionDesc: 'The exact moment a photo or document is captured, its fingerprint and context are locked before transit.',
-        note: 'Proves the file has not changed after capture.'
-      },
-      {
-        tag: 'Step 3', y: 195,
-        title: 'AI Integrity Check',
-        items: [
-          'Tags submission as Original, Edited, or AI-generated',
-          'Inspects pixel noise, PDF fonts, and altered amounts',
-          'Flags duplicate or reused photos across jobs',
-          'Outputs transparent likelihood reasons for review'
-        ],
-        actionTitle: 'Spot Manipulation Early',
-        actionDesc: 'Automated AI checks surface subtle edits and recycled photos before payouts or claims are approved.',
-        note: 'AI outputs are likelihoods reviewed by a person.'
-      },
-      {
-        tag: 'Step 4', y: 268,
-        title: 'Human Sign-Off',
-        items: [
-          'Reviewer inspects photo, map, AI tags, and timeline',
-          'Approve, reject, or request a live retake',
-          'Every decision is tied to an authenticated login',
-          'Optional reason notes logged alongside decision'
-        ],
-        actionTitle: 'People Stay in Control',
-        actionDesc: 'Approvers review flagged likelihoods in one queue and record accountable decisions with clear audit notes.',
-        note: 'Every approval is tied to a named reviewer.'
-      },
-      {
-        tag: 'Step 5', y: 340,
-        title: 'Verify Anywhere',
-        items: [
-          'Fingerprints & events anchored on MST Layer-1',
-          'Public verify link & QR require zero login',
-          'Export PDF proof pack with draft Section 63 cert',
-          'Real-time webhooks push status to your ERP'
-        ],
-        actionTitle: 'Shared Proof for Both Sides',
-        actionDesc: 'Brands, insurers, contractors, and auditors can independently verify every file anytime via link or QR.',
-        note: 'Publicly verifiable on MST Coral & Mainnet.'
-      }
-    ];
+    const timeline = document.getElementById('hiwTimeline');
+    const cards = Array.from(document.querySelectorAll('#hiwCols .hiw_card'));
+    const trackFill = document.getElementById('hiwTrackFill');
+    const trackDot = document.getElementById('hiwTrackDot');
+    if (!timeline || !cards.length) return;
 
-    const track = document.getElementById('hiwTrack');
-    const btns = document.querySelectorAll('#hiwStepsList .hiw_step-btn');
-    const curvePath = document.getElementById('hiwCurvePath');
-    const curveDot = document.getElementById('hiwCurveDot');
-    const curveHalo = document.getElementById('hiwCurveHalo');
-    const stepTag = document.getElementById('hiwStepTag');
-    const cardTitle = document.getElementById('hiwCardTitle');
-    const checklist = document.getElementById('hiwChecklist');
-    const actionTitle = document.getElementById('hiwActionTitle');
-    const actionDesc = document.getElementById('hiwActionDesc');
-    const bottomNote = document.getElementById('hiwBottomNote');
-    const detailCol = document.querySelector('.hiw_detail-col');
     let activeIdx = 0;
-    let currentY = 46;
-    let targetY = 46;
-    let rafId = null;
+    let timerId = null;
+    let inView = false;
 
-    const renderSpine = (y) => {
-      if (curvePath) {
-        const y0 = Math.max(0, y - 48);
-        const y1 = Math.min(390, y + 48);
-        curvePath.setAttribute('d', `M 52 0 L 52 ${y0.toFixed(1)} C 52 ${(y - 22).toFixed(1)}, 18 ${(y - 16).toFixed(1)}, 18 ${y.toFixed(1)} C 18 ${(y + 16).toFixed(1)}, 52 ${(y + 22).toFixed(1)}, 52 ${y1.toFixed(1)} L 52 390`);
-      }
-      if (curveDot) curveDot.setAttribute('cy', y.toFixed(1));
-      if (curveHalo) curveHalo.setAttribute('cy', y.toFixed(1));
-      if (stepTag) stepTag.style.top = `${y.toFixed(1)}px`;
-    };
-
-    const tickSpine = () => {
-      const diff = targetY - currentY;
-      if (Math.abs(diff) < 0.4) {
-        currentY = targetY;
-        renderSpine(currentY);
-        rafId = null;
-        return;
-      }
-      currentY += diff * 0.16;
-      renderSpine(currentY);
-      rafId = requestAnimationFrame(tickSpine);
+    const getDotPercent = (idx) => {
+      // Align progress dot with the left edge of each column (0%, 20.5%, 41%, 61.5%, 82%)
+      const stops = [0, 20.4, 40.8, 61.2, 81.6];
+      return stops[idx] ?? 0;
     };
 
     const setStep = (idx) => {
-      if (idx === activeIdx && cardTitle.dataset.init === '1') return;
-      cardTitle.dataset.init = '1';
       activeIdx = idx;
-      const d = HIW_DATA[idx];
-      btns.forEach((b, i) => b.classList.toggle('is-active', i === idx));
-      targetY = d.y;
-      if (!rafId) rafId = requestAnimationFrame(tickSpine);
-      if (stepTag) stepTag.textContent = d.tag;
-
-      if (detailCol) detailCol.classList.add('is-switching');
-      setTimeout(() => {
-        if (cardTitle) cardTitle.textContent = d.title;
-        if (checklist) {
-          checklist.innerHTML = d.items.map(txt => `<li><span class="hiw_chk">✓</span><span>${txt}</span></li>`).join('');
-        }
-        if (actionTitle) actionTitle.textContent = d.actionTitle;
-        if (actionDesc) actionDesc.textContent = d.actionDesc;
-        if (bottomNote) bottomNote.textContent = d.note;
-        if (detailCol) detailCol.classList.remove('is-switching');
-      }, 120);
+      cards.forEach((card, i) => {
+        card.classList.toggle('is-revealed', i <= idx);
+        card.classList.toggle('is-current', i === idx);
+      });
+      const pct = getDotPercent(idx);
+      if (trackFill) trackFill.style.width = `${pct}%`;
+      if (trackDot) trackDot.style.left = `${pct}%`;
     };
 
-    btns.forEach((btn, idx) => btn.addEventListener('click', () => setStep(idx)));
+    const startAuto = () => {
+      stopAuto();
+      timerId = setInterval(() => {
+        const next = (activeIdx + 1) % cards.length;
+        setStep(next);
+      }, 1400);
+    };
 
-    window.addEventListener('scroll', () => {
-      if (!track || window.innerWidth <= 960) return;
-      const rect = track.getBoundingClientRect();
-      const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
-      const progress = Math.min(0.999, Math.max(0, -rect.top / scrollable));
-      const idx = Math.min(HIW_DATA.length - 1, Math.floor(progress * HIW_DATA.length));
-      setStep(idx);
-    }, { passive: true });
+    const stopAuto = () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    };
+
+    cards.forEach((card, idx) => {
+      card.addEventListener('click', () => {
+        setStep(idx);
+        if (inView) startAuto();
+      });
+    });
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          inView = entry.isIntersecting;
+          if (inView) {
+            startAuto();
+          } else {
+            stopAuto();
+          }
+        });
+      }, { threshold: 0.25 });
+      obs.observe(timeline);
+    } else {
+      startAuto();
+    }
+
+    setStep(0);
   })();
 </script>
 </body>
