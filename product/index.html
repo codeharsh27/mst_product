@@ -219,6 +219,35 @@
     color: rgba(255, 255, 255, 0.72);
     margin-bottom: 12px;
   }
+  .prod_kicker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 18px;
+    font-size: clamp(0.95rem, 1.3vw, 1.125rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ff453a;
+    margin-bottom: 14px;
+  }
+  .prod_kicker::before,
+  .prod_kicker::after,
+  .prod_kicker-corners::before,
+  .prod_kicker-corners::after {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-color: rgba(255, 255, 255, 0.85);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .prod_kicker::before { top: 0; left: 0; border-width: 1.8px 0 0 1.8px; border-top-left-radius: 3px; }
+  .prod_kicker::after { top: 0; right: 0; border-width: 1.8px 1.8px 0 0; border-top-right-radius: 3px; }
+  .prod_kicker-corners::before { bottom: 0; left: 0; border-width: 0 0 1.8px 1.8px; border-bottom-left-radius: 3px; }
+  .prod_kicker-corners::after { bottom: 0; right: 0; border-width: 0 1.8px 1.8px 0; border-bottom-right-radius: 3px; }
   .prod_h1 {
     font-weight: 400;
     font-size: clamp(2.35rem, 4.4vw, 3.85rem);
@@ -1495,7 +1524,8 @@
   <section class="prod_hero" id="console">
     <div class="prod_hero-wrap">
       <div class="prod_hero-header">
-        <h1 class="prod_h1">Proof Lens.</h1>
+        <p class="prod_kicker"><span class="prod_kicker-corners" aria-hidden="true"></span>Proof Lens</p>
+        <h1 class="prod_h1">Approve Photos with Proof.</h1>
         <p class="prod_sub">Capture, AI-check, and seal photos or documents on MST Chain—verifiable anywhere via link or QR.</p>
         <div class="prod_cta-row">
           <a href="#tamper-test" class="btn-white-pill">Launch Demo</a>

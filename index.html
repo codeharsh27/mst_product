@@ -256,7 +256,9 @@
     top: calc(var(--banner-h, 48px) + 78px);
     left: 28px;
     right: 28px;
-    max-width: 1440px;
+    width: fit-content;
+    min-width: 560px;
+    max-width: min(1440px, calc(100vw - 56px));
     margin: 0 auto;
     z-index: 995;
     background: rgba(16, 8, 7, 0.78);
@@ -316,7 +318,7 @@
   }
   .nav_drawer-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--cols, 4), minmax(230px, 312px));
     gap: 18px;
     transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -3340,6 +3342,7 @@
 
     const renderCards = () => {
       if (drawerLabel) drawerLabel.textContent = data.label;
+      drawerGrid.style.setProperty('--cols', String(data.items.length));
       drawerGrid.innerHTML = data.items.map((item, idx) => `
         <a href="${item.href}" class="nav_drawer-card" style="--i:${idx};"${item.tab !== undefined ? ` data-tab-jump="${item.tab}"` : ''}>
           <div class="nav_drawer-thumb"><img src="${item.img}" alt="${item.title}"></div>
