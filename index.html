@@ -178,11 +178,12 @@
   .navbar_logo-pill,
   .navbar_menu-pill {
     pointer-events: auto;
-    background: rgba(5, 5, 5, 0.97);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 6px;
+    background: rgba(12, 6, 5, 0.62);
+    backdrop-filter: blur(22px) saturate(150%);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.36);
   }
   .navbar_logo-pill {
     display: inline-flex;
@@ -249,64 +250,166 @@
     transform: rotate(180deg);
   }
 
-  /* Dropdown panel */
-  .w-dropdown-list {
-    position: absolute;
-    top: calc(100% + 10px);
-    left: 0;
-    min-width: 260px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-hairline);
-    border-radius: 6px;
-    overflow: hidden;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-    transform-origin: top center;
-    transform: scaleY(0);
+  /* Full-Width Frosted Glass Category Drawer */
+  .nav_glass-drawer {
+    position: fixed;
+    top: calc(var(--banner-h, 48px) + 78px);
+    left: 28px;
+    right: 28px;
+    max-width: 1440px;
+    margin: 0 auto;
+    z-index: 995;
+    background: rgba(16, 8, 7, 0.78);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    padding: 26px 32px 30px;
+    min-height: 374px;
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.68);
     opacity: 0;
+    transform: translateY(-10px) scale(0.988);
     pointer-events: none;
-    transition: transform 0.28s var(--ease-expo), opacity 0.22s ease;
+    transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), top 0.4s var(--ease-nav);
   }
-  .w-dropdown-list.is-wide {
-    min-width: 480px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  .navbar_component.is-pinned-top + .nav_glass-drawer {
+    top: 76px;
   }
-  .nav_item.is-open .w-dropdown-list {
-    transform: scaleY(1);
+  .nav_glass-drawer.is-open {
     opacity: 1;
+    transform: translateY(0) scale(1);
     pointer-events: auto;
   }
-  .navbar_dropdown-link {
-    display: block;
-    padding: 14px 16px;
-    border-bottom: 1px solid var(--border-subtle);
-    border-right: 1px solid var(--border-subtle);
-    transition: background 0.2s ease, opacity 0.25s ease;
+  .nav_drawer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
-  .navbar_dropdown-link:hover {
-    background: rgba(255, 255, 255, 0.03);
-  }
-  .dropdown_num {
-    font-family: var(--mono);
-    font-size: 0.6875rem;
-    color: var(--amber);
-    margin-bottom: 4px;
-    display: block;
-  }
-  .dropdown_title {
-    font-size: 0.75rem;
+  .nav_drawer-label {
+    font-size: 0.875rem;
     font-weight: 500;
+    color: rgba(255, 255, 255, 0.90);
+  }
+  .nav_drawer-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.88);
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+  .nav_drawer-close:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.42);
+    color: #ffffff;
+    transform: rotate(90deg);
+  }
+  .nav_drawer-body {
+    display: block;
+  }
+  .nav_drawer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .nav_drawer-grid.is-switching {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  .nav_drawer-card {
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    animation: navCardIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+    transition: transform 0.25s var(--ease), background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  @keyframes navCardIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .nav_drawer-card:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.26);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
+  }
+  .nav_drawer-thumb {
+    position: relative;
+    width: 100%;
+    height: 168px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #140806;
+  }
+  .nav_drawer-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s var(--ease);
+  }
+  .nav_drawer-card:hover .nav_drawer-thumb img {
+    transform: scale(1.04);
+  }
+  .nav_drawer-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 6px 6px;
+  }
+  .nav_drawer-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .nav_drawer-card-title {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+  }
+  .nav_drawer-card-visit {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-family: var(--mono);
+    font-size: 0.625rem;
     letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: #ffffff;
-    margin-bottom: 4px;
-    display: block;
+    color: rgba(255, 255, 255, 0.84);
+    white-space: nowrap;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
   }
-  .dropdown_desc {
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    line-height: 1.4;
-    display: block;
+  .nav_drawer-card:hover .nav_drawer-card-visit {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #0a0a0a;
+    transform: translate(1px, -1px);
+  }
+  .nav_drawer-card-desc {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.68);
+  }
+  @media (max-width: 1024px) {
+    .nav_glass-drawer { display: none; }
   }
 
   .navbar_actions {
@@ -2660,99 +2763,32 @@
 
     <nav class="navbar_menu-pill" aria-label="Primary">
       <div class="navbar_links">
-        <!-- Blockchain Dropdown -->
-        <div class="nav_item" data-dropdown>
+        <div class="nav_item" data-dropdown="blockchain">
           <button class="nav_trigger" type="button">
             <span>Blockchain</span>
             <span class="nav_caret-box"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.25L6 7.75L9.5 4.25" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </button>
-          <div class="w-dropdown-list is-wide">
-            <a href="#platform" class="navbar_dropdown-link" data-tab-jump="0">
-              <span class="dropdown_num">//00</span>
-              <span class="dropdown_title">Decentralized Identity</span>
-              <span class="dropdown_desc">Self-sovereign DID infrastructure with zero single points of failure.</span>
-            </a>
-            <a href="#platform" class="navbar_dropdown-link" data-tab-jump="0">
-              <span class="dropdown_num">//01</span>
-              <span class="dropdown_title">Verifiable Credentials</span>
-              <span class="dropdown_desc">Tamper-proof credentials for hiring, KYC, and compliance.</span>
-            </a>
-            <a href="#platform" class="navbar_dropdown-link" data-tab-jump="1">
-              <span class="dropdown_num">//02</span>
-              <span class="dropdown_title">MDVS</span>
-              <span class="dropdown_desc">Multi-dimensional verification scoring across trust signals.</span>
-            </a>
-            <a href="#platform" class="navbar_dropdown-link" data-tab-jump="2">
-              <span class="dropdown_num">//03</span>
-              <span class="dropdown_title">ProofEasy</span>
-              <span class="dropdown_desc">One-click cryptographic proofs for documents and claims.</span>
-            </a>
-          </div>
         </div>
 
-        <!-- AI Dropdown -->
-        <div class="nav_item" data-dropdown>
+        <div class="nav_item" data-dropdown="ai">
           <button class="nav_trigger" type="button">
             <span>AI</span>
             <span class="nav_caret-box"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.25L6 7.75L9.5 4.25" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </button>
-          <div class="w-dropdown-list">
-            <a href="#platform" class="navbar_dropdown-link" data-tab-jump="3">
-              <span class="dropdown_num">//00</span>
-              <span class="dropdown_title">Decision Intelligence</span>
-              <span class="dropdown_desc">Auditable AI recommendations with complete evidence trails.</span>
-            </a>
-            <a href="#runtime" class="navbar_dropdown-link">
-              <span class="dropdown_num">//01</span>
-              <span class="dropdown_title">Enforcement Flow</span>
-              <span class="dropdown_desc">Real-time input/output verification before anything ships.</span>
-            </a>
-          </div>
         </div>
 
-        <!-- AI+Blockchain Dropdown -->
-        <div class="nav_item" data-dropdown>
+        <div class="nav_item" data-dropdown="ai-blockchain">
           <button class="nav_trigger" type="button">
             <span>AI+Blockchain</span>
             <span class="nav_caret-box"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.25L6 7.75L9.5 4.25" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </button>
-          <div class="w-dropdown-list">
-            <a href="#platform" class="navbar_dropdown-link" data-tab-jump="3">
-              <span class="dropdown_num">//00</span>
-              <span class="dropdown_title">AI + Blockchain</span>
-              <span class="dropdown_desc">Verifiable AI outputs anchored immutably on-chain.</span>
-            </a>
-            <a href="#suite" class="navbar_dropdown-link">
-              <span class="dropdown_num">//01</span>
-              <span class="dropdown_title">MST Proof Layer</span>
-              <span class="dropdown_desc">Unified runtime connecting identity, credentials, and AI audits.</span>
-            </a>
-          </div>
         </div>
 
-        <!-- Resources Dropdown -->
-        <div class="nav_item" data-dropdown>
+        <div class="nav_item" data-dropdown="resources">
           <button class="nav_trigger" type="button">
             <span>Resources</span>
             <span class="nav_caret-box"><svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.5 4.25L6 7.75L9.5 4.25" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           </button>
-          <div class="w-dropdown-list">
-            <a href="#industries" class="navbar_dropdown-link">
-              <span class="dropdown_num">//00</span>
-              <span class="dropdown_title">Industries</span>
-              <span class="dropdown_desc">Financial services, healthcare, education &amp; gov solutions.</span>
-            </a>
-            <a href="#devx" class="navbar_dropdown-link">
-              <span class="dropdown_num">//01</span>
-              <span class="dropdown_title">Developers</span>
-              <span class="dropdown_desc">SDKs, APIs, and cryptographic proof integration guides.</span>
-            </a>
-            <a href="#trust" class="navbar_dropdown-link">
-              <span class="dropdown_num">//02</span>
-              <span class="dropdown_title">Trust &amp; Security</span>
-              <span class="dropdown_desc">SOC2-ready compliance and enterprise architecture brief.</span>
-            </a>
-          </div>
         </div>
       </div>
 
@@ -2764,6 +2800,21 @@
     </nav>
   </div>
 </header>
+
+<!-- FULL-WIDTH FROSTED GLASS CATEGORY DRAWER -->
+<div class="nav_glass-drawer" id="navGlassDrawer" aria-hidden="true">
+  <div class="nav_drawer-top">
+    <span class="nav_drawer-label" id="navDrawerLabel">Blockchain Products</span>
+    <button type="button" class="nav_drawer-close" id="navDrawerClose" aria-label="Close navigation drawer">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+  <div class="nav_drawer-body">
+    <div class="nav_drawer-grid" id="navDrawerGrid"></div>
+  </div>
+</div>
 
 <!-- Mobile Drawer -->
 <div class="mobile_drawer" id="mobileDrawer">
@@ -3228,18 +3279,121 @@
   window.addEventListener('resize', () => { syncBannerHeight(); updateNavbarPin(); }, { passive: true });
   window.addEventListener('scroll', updateNavbarPin, { passive: true });
 
-  // 4. Dropdown menus
+  // 4. Per-category Frosted Glass Showcase Drawer
+  const NAV_CATALOG = {
+    blockchain: {
+      label: 'Blockchain Infrastructure',
+      items: [
+        { title: 'Decentralized Identity', desc: 'Self-sovereign DID infrastructure with zero single points of failure.', img: 'assets/solution-did-key.jpg', href: '#platform', tab: '0' },
+        { title: 'Verifiable Credentials', desc: 'Tamper-proof credentials for hiring, KYC, and compliance.', img: 'assets/solution-vc-card.jpg', href: '#platform', tab: '0' },
+        { title: 'MDVS', desc: 'Multi-dimensional verification scoring across trust signals.', img: 'assets/solution-mdvs-shield.jpg', href: '#platform', tab: '1' },
+        { title: 'ProofEasy', desc: 'One-click cryptographic proofs for documents and claims.', img: 'assets/solution-proofeasy-seal.jpg', href: '#platform', tab: '2' }
+      ]
+    },
+    ai: {
+      label: 'Enterprise AI',
+      items: [
+        { title: 'Decision Intelligence', desc: 'Auditable AI recommendations with complete evidence trails.', img: 'assets/explore-ai-core.jpg', href: '#platform', tab: '3' },
+        { title: 'Enforcement Flow', desc: 'Real-time input/output verification before anything ships.', img: 'assets/feat_ai_checks.jpg', href: '#runtime' }
+      ]
+    },
+    'ai-blockchain': {
+      label: 'AI + Blockchain Suite',
+      items: [
+        { title: 'Proof Lens', desc: 'Capture, AI-check, and seal photos or documents on MST Chain.', img: 'assets/feat_live_capture.jpg', href: 'product/index.html' },
+        { title: 'AI + Blockchain', desc: 'Verifiable AI outputs anchored immutably on-chain.', img: 'assets/explore-ai-blockchain-screen.jpg', href: '#platform', tab: '3' },
+        { title: 'MST Proof Layer', desc: 'Unified runtime connecting identity, credentials, and AI audits.', img: 'assets/explore-ai-blockchain-left.jpg', href: '#suite' }
+      ]
+    },
+    resources: {
+      label: 'Resources & Architecture',
+      items: [
+        { title: 'Industries', desc: 'Financial services, healthcare, education & gov solutions.', img: 'assets/industry-finance.jpg', href: '#industries' },
+        { title: 'Developers', desc: 'SDKs, APIs, and cryptographic proof integration guides.', img: 'assets/explore-blockchain-cylinders.jpg', href: '#devx' },
+        { title: 'Trust & Security', desc: 'SOC2-ready compliance and enterprise architecture brief.', img: 'assets/feat_verify_anywhere.jpg', href: '#trust' }
+      ]
+    }
+  };
+
   const dropdowns = document.querySelectorAll('[data-dropdown]');
+  const glassDrawer = document.getElementById('navGlassDrawer');
+  const drawerLabel = document.getElementById('navDrawerLabel');
+  const drawerGrid = document.getElementById('navDrawerGrid');
+  const drawerClose = document.getElementById('navDrawerClose');
+  let currentCat = null;
+
+  const closeGlassDrawer = () => {
+    currentCat = null;
+    if (glassDrawer) {
+      glassDrawer.classList.remove('is-open');
+      glassDrawer.setAttribute('aria-hidden', 'true');
+    }
+    dropdowns.forEach(x => x.classList.remove('is-open'));
+  };
+
+  const openGlassDrawer = (catKey) => {
+    const data = NAV_CATALOG[catKey];
+    if (!data || !glassDrawer || !drawerGrid) return;
+    const wasOpen = glassDrawer.classList.contains('is-open');
+    currentCat = catKey;
+    dropdowns.forEach(x => x.classList.toggle('is-open', x.dataset.dropdown === catKey));
+
+    const renderCards = () => {
+      if (drawerLabel) drawerLabel.textContent = data.label;
+      drawerGrid.innerHTML = data.items.map((item, idx) => `
+        <a href="${item.href}" class="nav_drawer-card" style="--i:${idx};"${item.tab !== undefined ? ` data-tab-jump="${item.tab}"` : ''}>
+          <div class="nav_drawer-thumb"><img src="${item.img}" alt="${item.title}"></div>
+          <div class="nav_drawer-card-body">
+            <div class="nav_drawer-card-head">
+              <span class="nav_drawer-card-title">${item.title}</span>
+              <span class="nav_drawer-card-visit">Visit ↗</span>
+            </div>
+            <span class="nav_drawer-card-desc">${item.desc}</span>
+          </div>
+        </a>
+      `).join('');
+      drawerGrid.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => {
+          if (a.dataset.tabJump !== undefined && typeof setTab === 'function') {
+            setTab(Number(a.dataset.tabJump));
+          }
+          closeGlassDrawer();
+        });
+      });
+    };
+
+    if (wasOpen) {
+      drawerGrid.classList.add('is-switching');
+      setTimeout(() => {
+        renderCards();
+        drawerGrid.classList.remove('is-switching');
+      }, 150);
+    } else {
+      renderCards();
+      glassDrawer.classList.add('is-open');
+      glassDrawer.setAttribute('aria-hidden', 'false');
+    }
+  };
+
   dropdowns.forEach(dd => {
     const trigger = dd.querySelector('.nav_trigger');
     trigger.addEventListener('click', (e) => {
       e.stopPropagation();
-      const wasOpen = dd.classList.contains('is-open');
-      dropdowns.forEach(x => x.classList.remove('is-open'));
-      if (!wasOpen) dd.classList.add('is-open');
+      const cat = dd.dataset.dropdown;
+      if (currentCat === cat) closeGlassDrawer();
+      else openGlassDrawer(cat);
     });
   });
-  document.addEventListener('click', () => dropdowns.forEach(x => x.classList.remove('is-open')));
+  if (drawerClose) {
+    drawerClose.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeGlassDrawer();
+    });
+  }
+  if (glassDrawer) {
+    glassDrawer.addEventListener('click', (e) => e.stopPropagation());
+  }
+  document.addEventListener('click', closeGlassDrawer);
 
   // Mobile drawer
   const mobileBtn = document.getElementById('mobileMenuBtn');
