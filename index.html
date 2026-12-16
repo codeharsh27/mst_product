@@ -2497,7 +2497,7 @@
     .industries_track { padding-left: 16px; padding-right: 16px; gap: 14px; }
     .industry_card { flex: 0 0 84%; min-width: 250px; }
     .footer_cta-block { padding: 64px 16px 56px; }
-    .footer_inner { padding: 16px 20px 48px; }
+    .footer_inner { padding: 36px 20px 0; }
   }
   @media (min-width: 1800px) {
     .navbar_container,
@@ -2505,7 +2505,6 @@
     .explore_wrap,
     .solutions_wrap,
     .industries_wrap { max-width: 1640px; }
-    .footer_inner { max-width: 1360px; }
     .industries_track { padding-left: max(28px, calc((100vw - 1640px) / 2 + 28px)); }
     .industry_card { flex: 0 0 calc((min(1584px, 100vw - 56px) - 54px) / 3.45); }
   }
@@ -2626,14 +2625,20 @@
   .footer_inner {
     position: relative;
     z-index: 2;
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 24px 28px 64px;
+    width: 100%;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(10, 3, 2, 0.56);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: 48px 28px 0;
+    overflow: hidden;
   }
   .footer_sitemap {
+    max-width: 1320px;
+    margin: 0 auto;
     display: grid;
-    grid-template-columns: 1.8fr 1fr 1fr 1fr;
-    gap: 40px;
+    grid-template-columns: 1.7fr 1fr 1fr 1fr 1fr;
+    gap: 28px;
   }
   .footer_brand-head {
     display: inline-flex;
@@ -2689,6 +2694,92 @@
     color: #ffffff;
     transform: translateX(3px);
   }
+  .footer_meta {
+    max-width: 1320px;
+    margin: 32px auto 0;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    color: rgba(255, 255, 255, 0.52);
+  }
+  .footer_meta-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .footer_meta-links a {
+    color: rgba(255, 255, 255, 0.66);
+    transition: color 0.2s ease;
+  }
+  .footer_meta-links a:hover { color: #ffffff; }
+  .footer_wordmark {
+    max-width: 1320px;
+    margin: 54px auto -0.18em;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    font-size: clamp(3rem, 12.2vw, 11rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 0.82;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 225, 218, 0.72) 55%, rgba(229, 57, 53, 0.32) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    white-space: nowrap;
+    user-select: none;
+    pointer-events: none;
+  }
+  .legal_modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+    background: rgba(6, 2, 1, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .legal_modal.is-open { display: flex; }
+  .legal_modal-card {
+    width: 100%;
+    max-width: 560px;
+    background: rgba(18, 6, 4, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 26px 28px;
+    color: #ffffff;
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72);
+  }
+  .legal_modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .legal_modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .legal_modal-close:hover { background: rgba(255, 255, 255, 0.16); }
   @media (max-width: 900px) {
     .footer_sitemap { grid-template-columns: repeat(2, 1fr); gap: 28px; }
   }
@@ -3159,9 +3250,39 @@
         <a href="#footer">X (@MSTChain)</a>
         <a href="#footer">LinkedIn</a>
       </div>
+
+      <div class="footer_col">
+        <h5>LEGAL</h5>
+        <a href="#privacy" data-legal="privacy">Privacy Policy</a>
+        <a href="#terms" data-legal="terms">Terms of Service</a>
+        <a href="#security" data-legal="security">Security &amp; Compliance</a>
+        <a href="#retention" data-legal="retention">Data Retention</a>
+      </div>
     </div>
+
+    <div class="footer_meta">
+      <span>© 2026 MST Blockchain. All rights reserved. · Built on MST Layer-1</span>
+      <div class="footer_meta-links">
+        <a href="#privacy" data-legal="privacy">Privacy Policy</a>
+        <a href="#terms" data-legal="terms">Terms of Service</a>
+        <a href="#security" data-legal="security">Security</a>
+        <a href="mailto:hello@mstchain.com">hello@mstchain.com</a>
+      </div>
+    </div>
+
+    <div class="footer_wordmark" aria-hidden="true">PRODUCTS.MST</div>
   </div>
 </footer>
+
+<div class="legal_modal" id="legalModal" aria-hidden="true">
+  <div class="legal_modal-card" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+    <div class="legal_modal-head">
+      <h3 id="legalModalTitle" style="font-size:1.125rem;font-weight:500;">Privacy Policy</h3>
+      <button type="button" class="legal_modal-close" id="legalModalClose" aria-label="Close">×</button>
+    </div>
+    <p id="legalModalBody" style="font-size:0.875rem;line-height:1.6;color:rgba(255,255,255,0.78);"></p>
+  </div>
+</div>
 
 <!-- VIDEO / PILOT LIGHTBOX MODAL -->
 <div class="bunny-lightbox" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Product Suite Overview">
@@ -3841,6 +3962,51 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && isOpen) closeModal();
     });
+  })();
+
+  // 12b. Legal modal
+  (() => {
+    const LEGAL_COPY = {
+      privacy: {
+        title: 'Privacy Policy',
+        body: 'MST Products never stores raw files or personal data (PII) on MST Chain. Only cryptographic SHA-256 hashes, timestamps, and verification event types are anchored on-chain. Enterprise files remain in your designated off-chain storage.'
+      },
+      terms: {
+        title: 'Terms of Service',
+        body: 'MST Products provide tamper-evident cryptographic sealing, decentralized identity, and AI-assisted integrity signals. Enterprise pilots and production SLAs are governed by your MST Blockchain Master Services Agreement.'
+      },
+      security: {
+        title: 'Security & Compliance',
+        body: 'All MST modules enforce TLS transport, cryptographic sealing at source, role-based audit trails, and immutable event anchoring on MST Layer-1 with SOC2-ready enterprise architecture.'
+      },
+      retention: {
+        title: 'Data Retention',
+        body: 'Organizations control off-chain media retention windows directly via dashboard or REST API. On-chain cryptographic proofs remain permanently verifiable without exposing underlying files or personal information.'
+      }
+    };
+    const modal = document.getElementById('legalModal');
+    const titleEl = document.getElementById('legalModalTitle');
+    const bodyEl = document.getElementById('legalModalBody');
+    const closeBtn = document.getElementById('legalModalClose');
+    const close = () => {
+      if (!modal) return;
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+    };
+    document.querySelectorAll('[data-legal]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const item = LEGAL_COPY[link.dataset.legal];
+        if (!item || !modal) return;
+        if (titleEl) titleEl.textContent = item.title;
+        if (bodyEl) bodyEl.textContent = item.body;
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+      });
+    });
+    closeBtn?.addEventListener('click', close);
+    modal?.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   })();
 
   // 13. Industries Carousel Prev/Next Controls
