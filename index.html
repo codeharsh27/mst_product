@@ -3199,10 +3199,9 @@
 </div>
 
 <script>
-  // 1. Slot-machine character split for [data-ab-button] & line roll for [data-ab-nav]
-  document.querySelectorAll('[data-ab-button]').forEach(btn => {
-    const nodes = Array.from(btn.childNodes);
-    nodes.forEach(node => {
+  // 1. Slot-machine character split for all CTA buttons & [data-ab-button]
+  const splitButtonChars = (root) => {
+    Array.from(root.childNodes).forEach(node => {
       if (node.nodeType === 3 && node.textContent.trim()) {
         const text = node.textContent.replace(/\s+/g, ' ').trim();
         const labelWrap = document.createElement('span');
@@ -3217,9 +3216,23 @@
             labelWrap.appendChild(wrap);
           }
         }
-        btn.replaceChild(labelWrap, node);
+        root.replaceChild(labelWrap, node);
+      } else if (
+        node.nodeType === 1 &&
+        node.tagName !== 'SVG' &&
+        !node.classList.contains('ab-text') &&
+        !node.classList.contains('ab-char') &&
+        !node.classList.contains('hero-browse_circle')
+      ) {
+        splitButtonChars(node);
       }
     });
+  };
+  document.querySelectorAll('[data-ab-button], .btn-white-pill, .btn-dark-outline, .btn-orange-cta, .hero-browse_btn, .explore_card-cta, .solution_card-cta, .footer_btn-glass').forEach(btn => {
+    if (btn.dataset.abInit === '1') return;
+    btn.dataset.abInit = '1';
+    btn.setAttribute('data-ab-button', '');
+    splitButtonChars(btn);
   });
 
   // 2. Split-word reveal for [data-ab-anim="1"]
