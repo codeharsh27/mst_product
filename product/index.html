@@ -1531,9 +1531,76 @@
     max-width: 1320px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: 1.9fr 1fr 1fr 1fr;
-    gap: 36px;
+    grid-template-columns: 1.7fr 1fr 1fr 1fr 1fr;
+    gap: 28px;
   }
+  .footer_meta {
+    max-width: 1320px;
+    margin: 32px auto 0;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    color: rgba(255, 255, 255, 0.52);
+  }
+  .footer_meta-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .footer_meta-links a {
+    color: rgba(255, 255, 255, 0.66);
+    transition: color 0.2s ease;
+  }
+  .footer_meta-links a:hover { color: #ffffff; }
+  .legal_modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(6, 2, 1, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .legal_modal.is-open { display: flex; }
+  .legal_modal-card {
+    width: 100%;
+    max-width: 560px;
+    background: rgba(18, 6, 4, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 26px 28px;
+    color: #ffffff;
+    box-shadow: 0 28px 72px rgba(0, 0, 0, 0.72);
+  }
+  .legal_modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .legal_modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .legal_modal-close:hover { background: rgba(255, 255, 255, 0.16); }
   .footer_brand-col {
     display: flex;
     flex-direction: column;
@@ -2203,11 +2270,38 @@
         <a href="https://coral.mstscan.com/" target="_blank" rel="noopener">Coral Testnet</a>
         <a href="#faq">FAQ</a>
       </div>
+      <div class="footer_col">
+        <h5>LEGAL</h5>
+        <a href="#privacy" data-legal="privacy">Privacy Policy</a>
+        <a href="#terms" data-legal="terms">Terms of Service</a>
+        <a href="#security" data-legal="security">Security &amp; Compliance</a>
+        <a href="#retention" data-legal="retention">Data Retention</a>
+      </div>
+    </div>
+
+    <div class="footer_meta">
+      <span>© 2026 MST Blockchain. All rights reserved. · Built on MST Layer-1</span>
+      <div class="footer_meta-links">
+        <a href="#privacy" data-legal="privacy">Privacy Policy</a>
+        <a href="#terms" data-legal="terms">Terms of Service</a>
+        <a href="#security" data-legal="security">Security</a>
+        <a href="mailto:hello@mstchain.com">hello@mstchain.com</a>
+      </div>
     </div>
 
     <div class="footer_wordmark" aria-hidden="true">PROOF LENS</div>
   </div>
 </footer>
+
+<div class="legal_modal" id="legalModal" aria-hidden="true">
+  <div class="legal_modal-card" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+    <div class="legal_modal-head">
+      <h3 id="legalModalTitle" style="font-size:1.125rem;font-weight:500;">Privacy Policy</h3>
+      <button type="button" class="legal_modal-close" id="legalModalClose" aria-label="Close">×</button>
+    </div>
+    <p id="legalModalBody" style="font-size:0.875rem;line-height:1.6;color:rgba(255,255,255,0.78);"></p>
+  </div>
+</div>
 
 <script>
   // Slot-machine character roll for all CTA buttons
@@ -2354,6 +2448,51 @@
     e.preventDefault();
     document.getElementById('pilotSuccess').style.display = 'block';
   });
+
+  // Legal modal
+  (() => {
+    const LEGAL_COPY = {
+      privacy: {
+        title: 'Privacy Policy',
+        body: 'Proof Lens never stores raw photos, documents, or personal data (PII) on MST Chain. Only cryptographic SHA-256 hashes, timestamps, and verification event types are anchored on-chain. Uploaded files remain in your designated off-chain storage under your organization’s access controls.'
+      },
+      terms: {
+        title: 'Terms of Service',
+        body: 'Proof Lens provides tamper-evident cryptographic sealing and AI-assisted integrity likelihoods. AI flags are decision-support signals reviewed by authorized human approvers within your organization. Enterprise pilots and production SLAs are governed by your MST Blockchain Master Services Agreement.'
+      },
+      security: {
+        title: 'Security & Compliance',
+        body: 'All capture sessions run over TLS with SHA-256 sealing at source, role-based approver audit trails, and immutable event anchoring on MST Layer-1. Exported proof packs include verification metadata and draft Section 63 certificate templates for legal and compliance teams.'
+      },
+      retention: {
+        title: 'Data Retention',
+        body: 'Organizations control off-chain media retention windows directly via dashboard or REST API. On-chain SHA-256 fingerprints and verification event logs remain permanently verifiable without exposing underlying files or personal information.'
+      }
+    };
+    const modal = document.getElementById('legalModal');
+    const titleEl = document.getElementById('legalModalTitle');
+    const bodyEl = document.getElementById('legalModalBody');
+    const closeBtn = document.getElementById('legalModalClose');
+    const close = () => {
+      if (!modal) return;
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+    };
+    document.querySelectorAll('[data-legal]').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const item = LEGAL_COPY[link.dataset.legal];
+        if (!item || !modal) return;
+        if (titleEl) titleEl.textContent = item.title;
+        if (bodyEl) bodyEl.textContent = item.body;
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+      });
+    });
+    closeBtn?.addEventListener('click', close);
+    modal?.addEventListener('click', (e) => { if (e.target === modal) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  })();
 
   // Scroll-Driven Section Reveals + Hero Video Fullscreen Expand + Continuous Section Parallax
   (() => {
